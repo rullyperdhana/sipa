@@ -132,10 +132,12 @@ $route['dokumentasi']         = 'dokumentasi/index';
 $route['dokumentasi/(:any)']  = 'dokumentasi/$1';
 
 // ===== Pembaruan Sistem & Rollback (GitHub - Admin Only) =====
-$route['updater']             = 'updater/index';
-$route['updater/check']       = 'updater/check';
-$route['updater/pull']        = 'updater/pull';
-$route['updater/rollback']    = 'updater/rollback';
+$route['updater']                 = 'updater/index';
+$route['updater/save_settings']   = 'updater/save_settings';
+$route['updater/check']           = 'updater/check';
+$route['updater/pull']            = 'updater/pull';
+$route['updater/rollback']        = 'updater/rollback';
+$route['updater/delete_snapshot'] = 'updater/delete_snapshot';
 
 // ===== AJAX Endpoints =====
 $route['ajax/barang/search']              = 'ajax/search_barang';

@@ -1,7 +1,7 @@
 # SIPA - Sistem Informasi Pengelolaan Aset
 ### Pemerintah Kabupaten Tapin &bull; BKAD
 
-[![Version](https://img.shields.io/badge/version-2.11.0-blue.svg)](https://github.com/rullyperdhana/sipa/blob/main/application/config/config.php)
+[![Version](https://img.shields.io/badge/version-2.11.1-blue.svg)](https://github.com/rullyperdhana/sipa/blob/main/application/config/config.php)
 [![PHP](https://img.shields.io/badge/PHP-8.1%20%7C%208.2%20%7C%208.3%20%7C%208.4-777BB4.svg?logo=php&logoColor=white)](https://www.php.net/)
 [![Framework](https://img.shields.io/badge/Framework-CodeIgniter%203-EF4444.svg?logo=codeigniter&logoColor=white)](https://codeigniter.com/)
 [![Database](https://img.shields.io/badge/Database-MySQL%208.0%20%7C%20MariaDB-4479A1.svg?logo=mysql&logoColor=white)](https://www.mysql.com/)
@@ -537,6 +537,7 @@ Aplikasi menyediakan endpoint JSON terproteksi sesi untuk integrasi Select2 dan 
 
 Lihat rincian lengkap riwayat pembaruan sistem di file [CHANGELOG.md](CHANGELOG.md).
 
+- **v2.11.1 (2026-12-07):** Peningkatan Keamanan Modul Pembaruan Sistem ke Mode Tanpa Shell (GitHub REST API + ZIP + Auto Backup Snapshot) - Menghilangkan ketergantungan pada `proc_open`/`exec` di `php.ini` VPS; menggunakan PHP `cURL` & `ZipArchive` dengan proteksi path sensitif, backup snapshot lokal otomatis (maks. 5 rilis) untuk rollback instan, rollback ke commit GitHub tertentu, serta dukungan token opsional untuk repositori private.
 - **v2.11.0 (2026-12-07):** Penataan Ulang Side Menu Collapsible & Modul Pembaruan Sistem / Rollback GitHub (`/updater`) - Pengelompokan ulang navigasi sidebar menjadi grup accordion/collapsible yang rapi (*RKBMD*, *SSH*, *SBU*, *Master Data*, *Pengaturan & Integrasi*, *Sistem & Pemeliharaan*) serta fitur tarik update langsung dari GitHub dan rollback ke versi sebelumnya via Git CLI di VPS dengan verifikasi password admin, deteksi file `.sql`, console output log, dan riwayat audit eksekusi.
 - **v2.10.2 (2026-10-13):** Fitur Pembersihan Data & Reset Uji Coba Berbasis Password Dinamis Waktu Server (`/master/pembersihan`) - Menyediakan alat pembersihan data massal per tahun anggaran (misal: pembersihan data uji coba TA 2028) maupun per kategori modul (SSH / SBU); penghapusan tuntas berjenjang (*clean cascade*) untuk berkas usulan (`standar_harga_usulan`), surat pengantar (`standar_harga_surat`), file lampiran fisik di server (`uploads/ssh_sbu/`), log audit aktivitas (`standar_harga_log`), serta opsi checkbox untuk ikut membersihkan katalog master (`ref_standar_harga`); diproteksi **Password Dinamis Waktu Server** rahasia dengan toleransi transisi pergantian jam &plusmn;1 jam; konfirmasi teks eksplisit (`HAPUS-[TAHUN]`); integrasi widget jam server real-time (WITA) di top bar; serta tombol shortcut pembersihan cepat di halaman Penetapan SSH/SBU dan Master Data.
 - **v2.10.1 (2026-10-12):** Perbaikan Kritis Variabel Konteks Tahun Verifikasi & Deep Linking Tab Dokumentasi - Mengatasi galat PHP Undefined variable `$thAktif` pada method `verifikasi()` modul SSH & SBU; penyempurnaan pembukaan langsung tab dokumentasi via URL hash (`http://localhost:8000/dokumentasi#panduan`) dengan mekanisme zero-dependency DOM tab switcher mandiri, multi-stage trigger, penyematan jangkar fisik di setiap tab pane, dan dukungan server-side parameter `?tab=panduan`.

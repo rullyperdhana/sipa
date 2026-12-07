@@ -3,6 +3,16 @@ Semua perubahan penting pada proyek **SIPA (Sistem Informasi Pengelolaan Aset) -
 
 Format changelog ini mengacu pada prinsip [Keep a Changelog](https://keepachangelog.com/id/1.0.0/) dan mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.11.1] - 2026-12-07
+
+### 🛡️ Ditingkatkan Keamanannya (Security / Changed)
+- **Migrasi Modul Pembaruan Sistem ke Mode Aman Tanpa Shell — GitHub REST API + ZIP + Auto Backup Snapshot ([`application/controllers/Updater.php`](application/controllers/Updater.php), [`application/views/updater/index.php`](application/views/updater/index.php), [`application/config/routes.php`](application/config/routes.php), [`.gitignore`](.gitignore)):**
+  - **Tanpa `proc_open` / `exec` / `shell_exec`:** Seluruh proses pengecekan update, pengunduhan arsip ZIP, dan rollback kini berjalan menggunakan ekstensi PHP standar **`cURL`** dan **`ZipArchive`**, sehingga fungsi shell di `php.ini` VPS tetap dapat dinonaktifkan sepenuhnya.
+  - **Auto Backup Snapshot Lokal:** Sebelum menerapkan update baru, sistem otomatis mengarsipkan kode aplikasi aktif ke `application/backups/releases/` (dilindungi `.htaccess` + `index.html`, rotasi otomatis maksimal 5 snapshot terakhir) untuk rollback instan 1-klik.
+  - **Rollback Ganda:** Mendukung pemulihan dari **Backup Snapshot Lokal** maupun **Commit Spesifik GitHub** langsung melalui API zipball.
+  - **Proteksi Path Sensitif & Anti Zip-Slip:** File/direktori `database.php`, `database.local.php`, `.env`, `.htaccess`, `.git/`, `uploads/`, `application/logs/`, `application/cache/`, dan `application/backups/` dikecualikan secara ketat agar tidak pernah tertimpa.
+  - **Pengaturan Repositori Fleksibel:** Mendukung perubahan `owner/repo`, `branch`, serta input opsional *Fine-grained Personal Access Token* (read-only) untuk repositori GitHub *private*.
+
 ## [2.11.0] - 2026-12-07
 
 ### 🚀 Ditambahkan (Added)

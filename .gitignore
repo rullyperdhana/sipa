@@ -1,6 +1,8 @@
-# CodeIgniter cache & logs
+# CodeIgniter cache, logs & updater backups
 /application/logs/*
 !/application/logs/.gitkeep
+/application/backups/*
+!/application/backups/.gitkeep
 /application/cache/*
 !/application/cache/sessions/
 /application/cache/sessions/*
