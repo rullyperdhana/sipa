@@ -3,6 +3,14 @@ Semua perubahan penting pada proyek **SIPA (Sistem Informasi Pengelolaan Aset) -
 
 Format changelog ini mengacu pada prinsip [Keep a Changelog](https://keepachangelog.com/id/1.0.0/) dan mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.3] - 2026-12-08
+
+### ✨ Disempurnakan (Improved)
+- **Tata Letak Cetak Buku Katalog SSH & SBU — Penandatanganan Cerdas, Kop Lanjutan & Penomoran Halaman Antar Jilid ([`application/views/ssh/cetak_master.php`](application/views/ssh/cetak_master.php)):**
+  - **Blok Tanda Tangan Otomatis di Jilid Terakhir:** Pada cetak per jilid, blok tanda tangan & QR Verifikasi secara default hanya tampil pada jilid terakhir, sementara jilid sebelumnya menampilkan catatan *"Bersambung ke Jilid berikutnya..."*. Tersedia switch **Tampilkan Blok Tanda Tangan** di toolbar cetak bila ingin menampilkan tanda tangan di setiap jilid.
+  - **Kop Surat Penuh (Jilid 1) & Header Ringkas Lanjutan (Jilid 2+):** Kop surat lengkap otomatis tampil di Jilid 1, sedangkan Jilid 2+ menampilkan header ringkas lanjutan (dapat diubah melalui switch **Tampilkan Kop Surat Penuh**).
+  - **Penomoran Halaman Berkesinambungan (`@page`):** Menampilkan footer cetak resmi di setiap halaman A4 Landscape (*Katalog Resmi SSH/SBU* di kiri bawah & `Halaman X` di kanan bawah) lengkap dengan input **Mulai No. Halaman** di toolbar agar penomoran antar jilid menyambung rapi saat dijilid menjadi buku.
+
 ## [2.13.2] - 2026-12-08
 
 ### 🚀 Ditambahkan (Added)

@@ -1,7 +1,7 @@
 # SIPA - Sistem Informasi Pengelolaan Aset
 ### Pemerintah Kabupaten Tapin &bull; BKAD
 
-[![Version](https://img.shields.io/badge/version-2.13.2-blue.svg)](https://github.com/rullyperdhana/sipa/blob/main/application/config/config.php)
+[![Version](https://img.shields.io/badge/version-2.13.3-blue.svg)](https://github.com/rullyperdhana/sipa/blob/main/application/config/config.php)
 [![PHP](https://img.shields.io/badge/PHP-8.1%20%7C%208.2%20%7C%208.3%20%7C%208.4-777BB4.svg?logo=php&logoColor=white)](https://www.php.net/)
 [![Framework](https://img.shields.io/badge/Framework-CodeIgniter%203-EF4444.svg?logo=codeigniter&logoColor=white)](https://codeigniter.com/)
 [![Database](https://img.shields.io/badge/Database-MySQL%208.0%20%7C%20MariaDB-4479A1.svg?logo=mysql&logoColor=white)](https://www.mysql.com/)
@@ -537,6 +537,7 @@ Aplikasi menyediakan endpoint JSON terproteksi sesi untuk integrasi Select2 dan 
 
 Lihat rincian lengkap riwayat pembaruan sistem di file [CHANGELOG.md](CHANGELOG.md).
 
+- **v2.13.3 (2026-12-08):** Penyempurnaan Cetak Buku Katalog SSH & SBU (`cetak_master.php`) - Penempatan tanda tangan otomatis hanya pada Jilid Terakhir (dengan switch toggle manual), kop surat penuh di Jilid 1 & header ringkas di Jilid 2+, serta penomoran halaman berkesinambungan antar jilid (`@page` footer + input *Mulai No. Halaman*).
 - **v2.13.2 (2026-12-08):** Logo Kabupaten Tapin & Pengaturan Kop Surat Dinamis pada Cetakan Resmi (`/sistem/penandatangan`) - Memasang `logo_tapin.png` di kop surat cetakan Master SSH, Master SBU, dan Laporan Rekapitulasi, lengkap dengan fitur unggah/ganti logo kustom, edit teks kop surat, dan live preview dokumen.
 - **v2.13.1 (2026-12-08):** Pengaturan Penandatangan Dokumen Dinamis (`/sistem/penandatangan`), Cetak Master Data SSH & SBU Per Jilid / Rentang (mendukung ribuan data > 1.000 item dengan penomoran urut berkesinambungan dan navigasi antar jilid), serta Popout Alert Proses & Feedback Global berbasis SweetAlert2 pada setiap aksi form, ekspor, dan updater.
 - **v2.13.0 (2026-12-07):** Suite Keamanan, Tata Kelola Audit, Backup DB & Refactoring Mayor - Perluasan Cloudflare Turnstile ke `/register` & `/forgot-password`; Halaman Monitoring Audit Log + Export CSV (`/sistem/audit_log`); Backup & Download Database MySQL `.sql.gz` murni PHP tanpa shell (`/sistem/backup_db`); Mode Pemeliharaan & Pengingat Jadwal Akan Tutup via In-App/Telegram (`/sistem/maintenance`); QR Code Verifikasi Keaslian Dokumen Cetak bertanda tangan HMAC (`/verifikasi-dokumen`); Timeline Pelacakan Progres Usulan pada detail SSH/SBU & RKBMD; serta penyatuan controller `Ssh.php` & `Sbu.php` ke `Standar_harga_controller.php` dan pembersihan berkas sisa.

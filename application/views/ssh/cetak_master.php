@@ -148,11 +148,32 @@
             }
             @page {
                 size: A4 landscape;
-                margin: 10mm 12mm 12mm 12mm;
+                margin: 10mm 12mm 16mm 12mm;
+                @bottom-left {
+                    content: "Katalog Resmi <?= e($tipe) ?> TA <?= (int)$filter['tahun'] ?> • BKAD Kabupaten Tapin<?= (($totalJilid ?? 1) > 1 && $mode !== 'current_page') ? (' (Jilid ' . (int)$jilid . '/' . (int)$totalJilid . ')') : '' ?>";
+                    font-family: 'Times New Roman', Times, serif;
+                    font-size: 8pt;
+                    color: #444;
+                }
+                @bottom-right {
+                    content: "Halaman " counter(page);
+                    font-family: 'Times New Roman', Times, serif;
+                    font-size: 8.5pt;
+                    font-weight: bold;
+                    color: #000;
+                }
             }
         }
     </style>
+    <style id="dynamicPageCounterStyle"></style>
 </head>
+<?php
+$curJilid    = (int) ($jilid ?? 1);
+$totJilid    = (int) ($totalJilid ?? 1);
+$isFirstJld  = ($mode === 'current_page' || $curJilid <= 1);
+$isLastJld   = ($mode === 'current_page' || $curJilid >= $totJilid);
+$startPageNo = max(1, (int) ($this->input->get('start_page') ?: 1));
+?>
 <body onload="if(!window.location.search.includes('autoprint=0')) { window.print(); }">
 
 <!-- Toolbar Pratinjau (Hanya terlihat di layar) -->
@@ -226,12 +247,52 @@
             </button>
         </div>
     </div>
+
+    <!-- Baris 2 Toolbar: Opsi Tata Letak Buku (Kop, Tanda Tangan & Lanjutan Nomor Halaman) -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-2 pt-2 border-top border-secondary border-opacity-50 small">
+        <div class="d-flex flex-wrap align-items-center gap-3">
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" id="chkShowKop" <?= $isFirstJld ? 'checked' : '' ?>>
+                <label class="form-check-label text-light" for="chkShowKop">Tampilkan Kop Surat Penuh</label>
+            </div>
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" id="chkShowTtd" <?= $isLastJld ? 'checked' : '' ?>>
+                <label class="form-check-label text-light" for="chkShowTtd">
+                    Tampilkan Blok Tanda Tangan
+                    <?php if (!$isLastJld): ?>
+                        <span class="badge bg-secondary ms-1" style="font-size:10px;">Otomatis di Jilid Terakhir</span>
+                    <?php endif; ?>
+                </label>
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <label for="inpStartPage" class="text-light opacity-75 mb-0">Mulai No. Halaman:</label>
+            <input type="number" id="inpStartPage" class="form-control form-control-sm bg-dark text-light border-secondary text-center font-monospace"
+                   value="<?= $startPageNo ?>" min="1" max="99999" style="width: 82px;"
+                   title="Isi nomor halaman lanjutan dari jilid sebelumnya (mis. 43 jika Jilid 1 berakhir di halaman 42)">
+            <span class="text-warning opacity-75 d-none d-xl-inline" style="font-size: 11px;">
+                <i class="bi bi-info-circle me-1"></i>Tips: Matikan "Headers &amp; footers" di dialog Print agar nomor halaman tampil rapi.
+            </span>
+        </div>
+    </div>
 </div>
 
 <div class="container-fluid px-0">
 
-    <!-- Kop Surat Resmi (Dinamis + Logo Instansi) -->
-    <?= function_exists('render_kop_surat') ? render_kop_surat() : '' ?>
+    <!-- Kop Surat Resmi (Penuh - Default Jilid 1) -->
+    <div id="printKopFull" class="<?= $isFirstJld ? '' : 'd-none' ?>">
+        <?= function_exists('render_kop_surat') ? render_kop_surat() : '' ?>
+    </div>
+
+    <!-- Header Ringkas Lanjutan (Default Jilid 2+) -->
+    <div id="printKopCompact" class="<?= $isFirstJld ? 'd-none' : '' ?> mb-2 pb-1 border-bottom border-dark d-flex justify-content-between align-items-end" style="font-size: 9.5pt;">
+        <div class="fw-bold text-uppercase">
+            LANJUTAN KATALOG RESMI <?= e($moduleTitle) ?> TA <?= (int)$filter['tahun'] ?>
+        </div>
+        <div class="fw-bold">
+            Jilid <?= $curJilid ?> dari <?= $totJilid ?> (Item <?= number_format($startNumber, 0, ',', '.') ?>&ndash;<?= number_format($endNumber ?? ($startNumber + count($list) - 1), 0, ',', '.') ?>)
+        </div>
+    </div>
 
     <!-- Judul Dokumen -->
     <div class="doc-title">
@@ -324,8 +385,13 @@
         </tbody>
     </table>
 
-    <!-- Blok Tanda Tangan Resmi Kepala BKAD -->
-    <div class="row ttd-box">
+    <!-- Catatan Bersambung (Default untuk Jilid selain Jilid Terakhir) -->
+    <div id="printContinueNote" class="<?= $isLastJld ? 'd-none' : '' ?> text-end fst-italic mt-3 pt-2 border-top border-secondary" style="font-size: 9pt;">
+        &mdash; Bersambung ke Jilid <?= $curJilid + 1 ?> dari <?= $totJilid ?> (Item <?= number_format(($endNumber ?? ($startNumber + count($list) - 1)) + 1, 0, ',', '.') ?> dst.) &mdash;
+    </div>
+
+    <!-- Blok Tanda Tangan Resmi Kepala BKAD (Default hanya di Jilid Terakhir / bisa di-toggle) -->
+    <div id="printTtdBox" class="row ttd-box <?= $isLastJld ? '' : 'd-none' ?>">
         <div class="col-7">
             <div class="small text-muted fst-italic pt-4">
                 <strong>Catatan Keabsahan Dokumen:</strong><br>
@@ -356,6 +422,48 @@
     </div>
 
 </div>
+
+<script>
+(function () {
+    var chkKop   = document.getElementById('chkShowKop');
+    var chkTtd   = document.getElementById('chkShowTtd');
+    var kopFull  = document.getElementById('printKopFull');
+    var kopComp  = document.getElementById('printKopCompact');
+    var ttdBox   = document.getElementById('printTtdBox');
+    var contNote = document.getElementById('printContinueNote');
+    var inpStart = document.getElementById('inpStartPage');
+    var dynStyle = document.getElementById('dynamicPageCounterStyle');
+
+    if (chkKop && kopFull && kopComp) {
+        chkKop.addEventListener('change', function () {
+            kopFull.classList.toggle('d-none', !chkKop.checked);
+            kopComp.classList.toggle('d-none', chkKop.checked);
+        });
+    }
+
+    if (chkTtd && ttdBox && contNote) {
+        chkTtd.addEventListener('change', function () {
+            ttdBox.classList.toggle('d-none', !chkTtd.checked);
+            contNote.classList.toggle('d-none', chkTtd.checked);
+        });
+    }
+
+    function applyStartPage() {
+        if (!inpStart || !dynStyle) return;
+        var startNum = parseInt(inpStart.value, 10);
+        if (isNaN(startNum) || startNum < 1) startNum = 1;
+        // counter-reset pada body mengeset nilai sebelum halaman pertama dicetak
+        var resetVal = startNum - 1;
+        dynStyle.textContent = '@media print { body { counter-reset: page ' + resetVal + '; } }';
+    }
+
+    if (inpStart) {
+        inpStart.addEventListener('input', applyStartPage);
+        inpStart.addEventListener('change', applyStartPage);
+        applyStartPage();
+    }
+})();
+</script>
 
 </body>
 </html>
