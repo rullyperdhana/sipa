@@ -131,6 +131,12 @@ $route['profile/password']  = 'user/change_password';
 $route['dokumentasi']         = 'dokumentasi/index';
 $route['dokumentasi/(:any)']  = 'dokumentasi/$1';
 
+// ===== Pembaruan Sistem & Rollback (GitHub - Admin Only) =====
+$route['updater']             = 'updater/index';
+$route['updater/check']       = 'updater/check';
+$route['updater/pull']        = 'updater/pull';
+$route['updater/rollback']    = 'updater/rollback';
+
 // ===== AJAX Endpoints =====
 $route['ajax/barang/search']              = 'ajax/search_barang';
 $route['ajax/bmd/search']                 = 'ajax/search_bmd';

@@ -51,163 +51,341 @@ $userRole = !empty($user->role) ? $user->role : '';
         </button>
     </div>
 
+    <?php
+    $seg1 = (string) $this->uri->segment(1);
+    $seg2 = (string) $this->uri->segment(2);
+
+    $hasRkbmd = can_access('rkbmd_pengadaan') || can_access('rkbmd_pemeliharaan') || can_access('rkbmd_pemanfaatan') || can_access('rkbmd_pemindahtanganan') || can_access('rkbmd_penghapusan');
+    $canRkbmdInput = $hasRkbmd && in_array($userRole, ['admin', 'skpd', 'operator_skpd', 'pimpinan']);
+    $canVerifRkbmd = can_access('verifikasi_rkbmd') && in_array($userRole, ['admin', 'verifikator']);
+
+    $isRkbmdActive   = in_array($seg1, ['rkbmd', 'verifikasi']);
+    $isSshActive     = ($seg1 === 'ssh');
+    $isSbuActive     = ($seg1 === 'sbu');
+    $isMasterActive  = ($seg1 === 'master' && in_array($seg2, ['skpd', 'barang', 'kode_barang_sipd', 'barang_sipd', 'akun_belanja', 'akun', 'satuan', 'periode']));
+    $isSettingActive = (($seg1 === 'master' && $seg2 === 'user') || in_array($seg1, ['wa', 'telegram']));
+    $isSystemActive  = (in_array($seg1, ['dokumentasi', 'updater']) || ($seg1 === 'master' && $seg2 === 'pembersihan'));
+    ?>
+
     <nav class="sidebar-nav">
-        <div class="nav-section">Menu Utama</div>
-        <a href="<?= site_url('dashboard') ?>" class="nav-link <?= $this->uri->segment(1) === 'dashboard' ? 'active' : '' ?>">
+        <div class="nav-section">Utama</div>
+        <a href="<?= site_url('dashboard') ?>" class="nav-link <?= $seg1 === 'dashboard' ? 'active' : '' ?>">
             <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
         </a>
 
-        <?php 
-        $hasRkbmd = can_access('rkbmd_pengadaan') || can_access('rkbmd_pemeliharaan') || can_access('rkbmd_pemanfaatan') || can_access('rkbmd_pemindahtanganan') || can_access('rkbmd_penghapusan');
-        if ($hasRkbmd && in_array($userRole, ['admin', 'skpd', 'operator_skpd', 'pimpinan'])): 
-        ?>
-        <div class="nav-section">RKBMD</div>
-        <?php if (can_access('rkbmd_pengadaan')): ?>
-        <a href="<?= site_url('rkbmd/pengadaan') ?>" class="nav-link <?= $this->uri->segment(2) === 'pengadaan' ? 'active' : '' ?>">
-            <i class="bi bi-cart-plus-fill"></i> <span>Pengadaan</span>
+        <?php if ($canRkbmdInput || $canVerifRkbmd || can_access('ssh') || can_access('sbu') || can_access('laporan')): ?>
+        <div class="nav-section">Modul &amp; Pelaporan</div>
+        <?php endif; ?>
+
+        <!-- ========== MODUL RKBMD ========== -->
+        <?php if ($canRkbmdInput): ?>
+        <div class="nav-group">
+            <button type="button"
+                    class="nav-link nav-group-toggle <?= $isRkbmdActive ? 'has-active' : '' ?>"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navGroupRkbmd"
+                    aria-expanded="<?= $isRkbmdActive ? 'true' : 'false' ?>"
+                    aria-controls="navGroupRkbmd">
+                <i class="bi bi-clipboard2-data-fill"></i>
+                <span>RKBMD</span>
+                <i class="bi bi-chevron-down nav-chevron"></i>
+            </button>
+            <div class="collapse <?= $isRkbmdActive ? 'show' : '' ?>" id="navGroupRkbmd">
+                <ul class="nav-submenu">
+                    <?php if (can_access('rkbmd_pengadaan')): ?>
+                    <li>
+                        <a href="<?= site_url('rkbmd/pengadaan') ?>" class="nav-link <?= ($seg1 === 'rkbmd' && $seg2 === 'pengadaan') ? 'active' : '' ?>">
+                            <i class="bi bi-cart-plus-fill"></i> <span>Pengadaan</span>
+                        </a>
+                    </li>
+                    <?php endif; ?>
+
+                    <?php if (can_access('rkbmd_pemeliharaan')): ?>
+                    <li>
+                        <a href="<?= site_url('rkbmd/pemeliharaan') ?>" class="nav-link <?= ($seg1 === 'rkbmd' && $seg2 === 'pemeliharaan') ? 'active' : '' ?>">
+                            <i class="bi bi-tools"></i> <span>Pemeliharaan</span>
+                        </a>
+                    </li>
+                    <?php endif; ?>
+
+                    <?php if (can_access('rkbmd_pemanfaatan')): ?>
+                    <li>
+                        <a href="<?= site_url('rkbmd/pemanfaatan') ?>" class="nav-link <?= ($seg1 === 'rkbmd' && $seg2 === 'pemanfaatan') ? 'active' : '' ?>">
+                            <i class="bi bi-share-fill"></i> <span>Pemanfaatan</span>
+                        </a>
+                    </li>
+                    <?php endif; ?>
+
+                    <?php if (can_access('rkbmd_pemindahtanganan')): ?>
+                    <li>
+                        <a href="<?= site_url('rkbmd/pemindahtanganan') ?>" class="nav-link <?= ($seg1 === 'rkbmd' && $seg2 === 'pemindahtanganan') ? 'active' : '' ?>">
+                            <i class="bi bi-arrow-left-right"></i> <span>Pemindahtanganan</span>
+                        </a>
+                    </li>
+                    <?php endif; ?>
+
+                    <?php if (can_access('rkbmd_penghapusan')): ?>
+                    <li>
+                        <a href="<?= site_url('rkbmd/penghapusan') ?>" class="nav-link <?= ($seg1 === 'rkbmd' && $seg2 === 'penghapusan') ? 'active' : '' ?>">
+                            <i class="bi bi-trash3-fill"></i> <span>Penghapusan</span>
+                        </a>
+                    </li>
+                    <?php endif; ?>
+
+                    <?php if ($canVerifRkbmd): ?>
+                    <li>
+                        <a href="<?= site_url('verifikasi') ?>" class="nav-link <?= $seg1 === 'verifikasi' ? 'active' : '' ?>">
+                            <i class="bi bi-check2-square"></i> <span>Verifikasi Usulan</span>
+                        </a>
+                    </li>
+                    <?php endif; ?>
+                </ul>
+            </div>
+        </div>
+        <?php elseif ($canVerifRkbmd): ?>
+        <a href="<?= site_url('verifikasi') ?>" class="nav-link <?= $seg1 === 'verifikasi' ? 'active' : '' ?>">
+            <i class="bi bi-check2-square"></i> <span>Verifikasi RKBMD</span>
         </a>
         <?php endif; ?>
 
-        <?php if (can_access('rkbmd_pemeliharaan')): ?>
-        <a href="<?= site_url('rkbmd/pemeliharaan') ?>" class="nav-link <?= $this->uri->segment(2) === 'pemeliharaan' ? 'active' : '' ?>">
-            <i class="bi bi-tools"></i> <span>Pemeliharaan</span>
-        </a>
-        <?php endif; ?>
-
-        <?php if (can_access('rkbmd_pemanfaatan')): ?>
-        <a href="<?= site_url('rkbmd/pemanfaatan') ?>" class="nav-link <?= $this->uri->segment(2) === 'pemanfaatan' ? 'active' : '' ?>">
-            <i class="bi bi-share-fill"></i> <span>Pemanfaatan</span>
-        </a>
-        <?php endif; ?>
-
-        <?php if (can_access('rkbmd_pemindahtanganan')): ?>
-        <a href="<?= site_url('rkbmd/pemindahtanganan') ?>" class="nav-link <?= $this->uri->segment(2) === 'pemindahtanganan' ? 'active' : '' ?>">
-            <i class="bi bi-arrow-left-right"></i> <span>Pemindahtanganan</span>
-        </a>
-        <?php endif; ?>
-
-        <?php if (can_access('rkbmd_penghapusan')): ?>
-        <a href="<?= site_url('rkbmd/penghapusan') ?>" class="nav-link <?= $this->uri->segment(2) === 'penghapusan' ? 'active' : '' ?>">
-            <i class="bi bi-trash3-fill"></i> <span>Penghapusan</span>
-        </a>
-        <?php endif; ?>
-        <?php endif; ?>
-
-        <?php if (can_access('verifikasi_rkbmd') && in_array($userRole, ['admin', 'verifikator'])): ?>
-        <div class="nav-section">Verifikasi BKAD</div>
-        <a href="<?= site_url('verifikasi') ?>" class="nav-link <?= $this->uri->segment(1) === 'verifikasi' ? 'active' : '' ?>">
-            <i class="bi bi-check2-square"></i> <span>Verifikasi Usulan</span>
-        </a>
-        <?php endif; ?>
-
-        <!-- ========== MODUL 1: STANDAR SATUAN HARGA (SSH) ========== -->
+        <!-- ========== MODUL STANDAR SATUAN HARGA (SSH) ========== -->
         <?php if (can_access('ssh')): ?>
-        <div class="nav-section">Standar Satuan Harga (SSH)</div>
+        <div class="nav-group">
+            <button type="button"
+                    class="nav-link nav-group-toggle <?= $isSshActive ? 'has-active' : '' ?>"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navGroupSsh"
+                    aria-expanded="<?= $isSshActive ? 'true' : 'false' ?>"
+                    aria-controls="navGroupSsh">
+                <i class="bi bi-box-seam-fill"></i>
+                <span>Standar Harga (SSH)</span>
+                <i class="bi bi-chevron-down nav-chevron"></i>
+            </button>
+            <div class="collapse <?= $isSshActive ? 'show' : '' ?>" id="navGroupSsh">
+                <ul class="nav-submenu">
+                    <?php if (in_array($userRole, ['operator_skpd', 'skpd', 'admin'])): ?>
+                    <li>
+                        <a href="<?= site_url('ssh/usulan') ?>" class="nav-link <?= ($seg1 === 'ssh' && in_array($seg2, ['usulan', 'tambah', 'edit'])) ? 'active' : '' ?>">
+                            <i class="bi bi-file-earmark-plus"></i> <span>Usulan SSH</span>
+                        </a>
+                    </li>
+                    <?php endif; ?>
 
-        <?php if (in_array($userRole, ['operator_skpd', 'skpd', 'admin'])): ?>
-        <a href="<?= site_url('ssh/usulan') ?>" class="nav-link <?= ($this->uri->segment(1) === 'ssh' && in_array($this->uri->segment(2), ['usulan', 'tambah', 'edit'])) ? 'active' : '' ?>">
-            <i class="bi bi-box-seam-fill"></i> <span>Usulan SSH</span>
-        </a>
+                    <?php if (can_access('verifikasi_standar') && in_array($userRole, ['verifikator', 'admin'])): ?>
+                    <li>
+                        <a href="<?= site_url('ssh/verifikasi') ?>" class="nav-link <?= ($seg1 === 'ssh' && $seg2 === 'verifikasi') ? 'active' : '' ?>">
+                            <i class="bi bi-patch-check-fill"></i> <span>Verifikasi SSH</span>
+                        </a>
+                    </li>
+                    <?php endif; ?>
+
+                    <?php if (can_access('penetapan_standar') && in_array($userRole, ['penetap', 'pimpinan', 'admin'])): ?>
+                    <li>
+                        <a href="<?= site_url('ssh/penetapan') ?>" class="nav-link <?= ($seg1 === 'ssh' && $seg2 === 'penetapan') ? 'active' : '' ?>">
+                            <i class="bi bi-award-fill"></i> <span>Penetapan SSH</span>
+                        </a>
+                    </li>
+                    <?php endif; ?>
+
+                    <li>
+                        <a href="<?= site_url('ssh/master_data') ?>" class="nav-link <?= ($seg1 === 'ssh' && $seg2 === 'master_data') ? 'active' : '' ?>">
+                            <i class="bi bi-journal-check"></i> <span>Master Data SSH</span>
+                        </a>
+                    </li>
+
+                    <?php if (can_access('jadwal_standar') && in_array($userRole, ['admin', 'verifikator'])): ?>
+                    <li>
+                        <a href="<?= site_url('ssh/jadwal') ?>" class="nav-link <?= ($seg1 === 'ssh' && $seg2 === 'jadwal') ? 'active' : '' ?>">
+                            <i class="bi bi-calendar-check-fill"></i> <span>Jadwal Pengusulan</span>
+                        </a>
+                    </li>
+                    <?php endif; ?>
+                </ul>
+            </div>
+        </div>
         <?php endif; ?>
 
-        <?php if (can_access('verifikasi_standar') && in_array($userRole, ['verifikator', 'admin'])): ?>
-        <a href="<?= site_url('ssh/verifikasi') ?>" class="nav-link <?= ($this->uri->segment(1) === 'ssh' && $this->uri->segment(2) === 'verifikasi') ? 'active' : '' ?>">
-            <i class="bi bi-patch-check-fill"></i> <span>Verifikasi SSH</span>
-        </a>
-        <?php endif; ?>
-
-        <?php if (can_access('penetapan_standar') && in_array($userRole, ['penetap', 'pimpinan', 'admin'])): ?>
-        <a href="<?= site_url('ssh/penetapan') ?>" class="nav-link <?= ($this->uri->segment(1) === 'ssh' && $this->uri->segment(2) === 'penetapan') ? 'active' : '' ?>">
-            <i class="bi bi-award-fill"></i> <span>Penetapan SSH</span>
-        </a>
-        <?php endif; ?>
-
-        <a href="<?= site_url('ssh/master_data') ?>" class="nav-link <?= ($this->uri->segment(1) === 'ssh' && $this->uri->segment(2) === 'master_data') ? 'active' : '' ?>">
-            <i class="bi bi-journal-check"></i> <span>Master Data SSH</span>
-        </a>
-
-        <?php if (can_access('jadwal_standar') && in_array($userRole, ['admin', 'verifikator'])): ?>
-        <a href="<?= site_url('ssh/jadwal') ?>" class="nav-link <?= ($this->uri->segment(1) === 'ssh' && $this->uri->segment(2) === 'jadwal') ? 'active' : '' ?>">
-            <i class="bi bi-calendar-check-fill"></i> <span>Jadwal Pengusulan</span>
-        </a>
-        <?php endif; ?>
-        <?php endif; ?>
-
-        <!-- ========== MODUL 2: STANDAR BIAYA UMUM (SBU) ========== -->
+        <!-- ========== MODUL STANDAR BIAYA UMUM (SBU) ========== -->
         <?php if (can_access('sbu')): ?>
-        <div class="nav-section">Standar Biaya Umum (SBU)</div>
+        <div class="nav-group">
+            <button type="button"
+                    class="nav-link nav-group-toggle <?= $isSbuActive ? 'has-active' : '' ?>"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navGroupSbu"
+                    aria-expanded="<?= $isSbuActive ? 'true' : 'false' ?>"
+                    aria-controls="navGroupSbu">
+                <i class="bi bi-receipt-cutoff"></i>
+                <span>Standar Biaya (SBU)</span>
+                <i class="bi bi-chevron-down nav-chevron"></i>
+            </button>
+            <div class="collapse <?= $isSbuActive ? 'show' : '' ?>" id="navGroupSbu">
+                <ul class="nav-submenu">
+                    <?php if (in_array($userRole, ['operator_skpd', 'skpd', 'admin'])): ?>
+                    <li>
+                        <a href="<?= site_url('sbu/usulan') ?>" class="nav-link <?= ($seg1 === 'sbu' && in_array($seg2, ['usulan', 'tambah', 'edit'])) ? 'active' : '' ?>">
+                            <i class="bi bi-file-earmark-plus"></i> <span>Usulan SBU</span>
+                        </a>
+                    </li>
+                    <?php endif; ?>
 
-        <?php if (in_array($userRole, ['operator_skpd', 'skpd', 'admin'])): ?>
-        <a href="<?= site_url('sbu/usulan') ?>" class="nav-link <?= ($this->uri->segment(1) === 'sbu' && in_array($this->uri->segment(2), ['usulan', 'tambah', 'edit'])) ? 'active' : '' ?>">
-            <i class="bi bi-receipt-cutoff"></i> <span>Usulan SBU</span>
-        </a>
+                    <?php if (can_access('verifikasi_standar') && in_array($userRole, ['verifikator', 'admin'])): ?>
+                    <li>
+                        <a href="<?= site_url('sbu/verifikasi') ?>" class="nav-link <?= ($seg1 === 'sbu' && $seg2 === 'verifikasi') ? 'active' : '' ?>">
+                            <i class="bi bi-check2-circle"></i> <span>Verifikasi SBU</span>
+                        </a>
+                    </li>
+                    <?php endif; ?>
+
+                    <?php if (can_access('penetapan_standar') && in_array($userRole, ['penetap', 'pimpinan', 'admin'])): ?>
+                    <li>
+                        <a href="<?= site_url('sbu/penetapan') ?>" class="nav-link <?= ($seg1 === 'sbu' && $seg2 === 'penetapan') ? 'active' : '' ?>">
+                            <i class="bi bi-shield-check"></i> <span>Penetapan SBU</span>
+                        </a>
+                    </li>
+                    <?php endif; ?>
+
+                    <li>
+                        <a href="<?= site_url('sbu/master_data') ?>" class="nav-link <?= ($seg1 === 'sbu' && $seg2 === 'master_data') ? 'active' : '' ?>">
+                            <i class="bi bi-journal-bookmark-fill"></i> <span>Master Data SBU</span>
+                        </a>
+                    </li>
+
+                    <?php if (can_access('jadwal_standar') && in_array($userRole, ['admin', 'verifikator'])): ?>
+                    <li>
+                        <a href="<?= site_url('sbu/jadwal') ?>" class="nav-link <?= ($seg1 === 'sbu' && $seg2 === 'jadwal') ? 'active' : '' ?>">
+                            <i class="bi bi-calendar-check-fill"></i> <span>Jadwal Pengusulan</span>
+                        </a>
+                    </li>
+                    <?php endif; ?>
+                </ul>
+            </div>
+        </div>
         <?php endif; ?>
 
-        <?php if (can_access('verifikasi_standar') && in_array($userRole, ['verifikator', 'admin'])): ?>
-        <a href="<?= site_url('sbu/verifikasi') ?>" class="nav-link <?= ($this->uri->segment(1) === 'sbu' && $this->uri->segment(2) === 'verifikasi') ? 'active' : '' ?>">
-            <i class="bi bi-check2-circle"></i> <span>Verifikasi SBU</span>
-        </a>
-        <?php endif; ?>
-
-        <?php if (can_access('penetapan_standar') && in_array($userRole, ['penetap', 'pimpinan', 'admin'])): ?>
-        <a href="<?= site_url('sbu/penetapan') ?>" class="nav-link <?= ($this->uri->segment(1) === 'sbu' && $this->uri->segment(2) === 'penetapan') ? 'active' : '' ?>">
-            <i class="bi bi-shield-check"></i> <span>Penetapan SBU</span>
-        </a>
-        <?php endif; ?>
-
-        <a href="<?= site_url('sbu/master_data') ?>" class="nav-link <?= ($this->uri->segment(1) === 'sbu' && $this->uri->segment(2) === 'master_data') ? 'active' : '' ?>">
-            <i class="bi bi-journal-bookmark-fill"></i> <span>Master Data SBU</span>
-        </a>
-
-        <?php if (can_access('jadwal_standar') && in_array($userRole, ['admin', 'verifikator'])): ?>
-        <a href="<?= site_url('sbu/jadwal') ?>" class="nav-link <?= ($this->uri->segment(1) === 'sbu' && $this->uri->segment(2) === 'jadwal') ? 'active' : '' ?>">
-            <i class="bi bi-calendar-check-fill"></i> <span>Jadwal Pengusulan</span>
-        </a>
-        <?php endif; ?>
-        <?php endif; ?>
-
+        <!-- ========== LAPORAN ========== -->
         <?php if (can_access('laporan')): ?>
-        <div class="nav-section">Laporan</div>
-        <a href="<?= site_url('laporan') ?>" class="nav-link <?= $this->uri->segment(1) === 'laporan' ? 'active' : '' ?>">
-            <i class="bi bi-file-earmark-bar-graph"></i> <span>Laporan & Rekap</span>
+        <a href="<?= site_url('laporan') ?>" class="nav-link <?= $seg1 === 'laporan' ? 'active' : '' ?>">
+            <i class="bi bi-file-earmark-bar-graph"></i> <span>Laporan &amp; Rekap</span>
         </a>
         <?php endif; ?>
 
+        <!-- ========== ADMINISTRASI (KHUSUS ADMIN) ========== -->
         <?php if ($userRole === 'admin'): ?>
-        <div class="nav-section">Master Data</div>
-        <a href="<?= site_url('master/skpd') ?>" class="nav-link <?= $this->uri->segment(2) === 'skpd' ? 'active' : '' ?>">
-            <i class="bi bi-bank"></i> <span>SKPD</span>
-        </a>
-        <a href="<?= site_url('master/barang') ?>" class="nav-link <?= $this->uri->segment(2) === 'barang' ? 'active' : '' ?>">
-            <i class="bi bi-box-seam"></i> <span>Barang BMD</span>
-        </a>
-        <a href="<?= site_url('master/kode_barang_sipd') ?>" class="nav-link <?= in_array($this->uri->segment(2), ['kode_barang_sipd', 'barang_sipd']) ? 'active' : '' ?>">
-            <i class="bi bi-tags"></i> <span>Kode Barang SIPD</span>
-        </a>
-        <a href="<?= site_url('master/akun_belanja') ?>" class="nav-link <?= in_array($this->uri->segment(2), ['akun_belanja', 'akun']) ? 'active' : '' ?>">
-            <i class="bi bi-journal-text"></i> <span>Akun Belanja SIPD</span>
-        </a>
-        <a href="<?= site_url('master/satuan') ?>" class="nav-link <?= $this->uri->segment(2) === 'satuan' ? 'active' : '' ?>">
-            <i class="bi bi-rulers"></i> <span>Satuan Standar</span>
-        </a>
-        <a href="<?= site_url('master/periode') ?>" class="nav-link <?= $this->uri->segment(2) === 'periode' ? 'active' : '' ?>">
-            <i class="bi bi-calendar3"></i> <span>Periode</span>
-        </a>
-        <a href="<?= site_url('master/user') ?>" class="nav-link <?= $this->uri->segment(2) === 'user' ? 'active' : '' ?>">
-            <i class="bi bi-people-fill"></i> <span>Pengguna</span>
-        </a>
-        <a href="<?= site_url('wa/settings') ?>" class="nav-link <?= $this->uri->segment(1) === 'wa' ? 'active' : '' ?>">
-            <i class="bi bi-whatsapp"></i> <span>Integrasi WhatsApp</span>
-        </a>
-        <a href="<?= site_url('telegram/settings') ?>" class="nav-link <?= $this->uri->segment(1) === 'telegram' ? 'active' : '' ?>">
-            <i class="bi bi-telegram text-info"></i> <span>Notifikasi Telegram</span>
-        </a>
-        <a href="<?= site_url('master/pembersihan') ?>" class="nav-link <?= ($this->uri->segment(1) === 'master' && $this->uri->segment(2) === 'pembersihan') ? 'active' : '' ?>">
-            <i class="bi bi-trash3-fill text-danger"></i> <span>Pembersihan Data</span>
-        </a>
-        <a href="<?= site_url('dokumentasi') ?>" class="nav-link <?= $this->uri->segment(1) === 'dokumentasi' ? 'active' : '' ?>">
-            <i class="bi bi-journal-code"></i> <span>Dokumentasi & Update</span>
-        </a>
+        <div class="nav-section">Administrasi</div>
+
+        <!-- Master Data Referensi -->
+        <div class="nav-group">
+            <button type="button"
+                    class="nav-link nav-group-toggle <?= $isMasterActive ? 'has-active' : '' ?>"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navGroupMaster"
+                    aria-expanded="<?= $isMasterActive ? 'true' : 'false' ?>"
+                    aria-controls="navGroupMaster">
+                <i class="bi bi-database-fill"></i>
+                <span>Master Data</span>
+                <i class="bi bi-chevron-down nav-chevron"></i>
+            </button>
+            <div class="collapse <?= $isMasterActive ? 'show' : '' ?>" id="navGroupMaster">
+                <ul class="nav-submenu">
+                    <li>
+                        <a href="<?= site_url('master/skpd') ?>" class="nav-link <?= ($seg1 === 'master' && $seg2 === 'skpd') ? 'active' : '' ?>">
+                            <i class="bi bi-bank"></i> <span>SKPD</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?= site_url('master/barang') ?>" class="nav-link <?= ($seg1 === 'master' && $seg2 === 'barang') ? 'active' : '' ?>">
+                            <i class="bi bi-box-seam"></i> <span>Barang BMD</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?= site_url('master/kode_barang_sipd') ?>" class="nav-link <?= ($seg1 === 'master' && in_array($seg2, ['kode_barang_sipd', 'barang_sipd'])) ? 'active' : '' ?>">
+                            <i class="bi bi-tags"></i> <span>Kode Barang SIPD</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?= site_url('master/akun_belanja') ?>" class="nav-link <?= ($seg1 === 'master' && in_array($seg2, ['akun_belanja', 'akun'])) ? 'active' : '' ?>">
+                            <i class="bi bi-journal-text"></i> <span>Akun Belanja SIPD</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?= site_url('master/satuan') ?>" class="nav-link <?= ($seg1 === 'master' && $seg2 === 'satuan') ? 'active' : '' ?>">
+                            <i class="bi bi-rulers"></i> <span>Satuan Standar</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?= site_url('master/periode') ?>" class="nav-link <?= ($seg1 === 'master' && $seg2 === 'periode') ? 'active' : '' ?>">
+                            <i class="bi bi-calendar3"></i> <span>Periode Anggaran</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Pengaturan & Integrasi -->
+        <div class="nav-group">
+            <button type="button"
+                    class="nav-link nav-group-toggle <?= $isSettingActive ? 'has-active' : '' ?>"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navGroupSetting"
+                    aria-expanded="<?= $isSettingActive ? 'true' : 'false' ?>"
+                    aria-controls="navGroupSetting">
+                <i class="bi bi-sliders2"></i>
+                <span>Pengaturan &amp; Integrasi</span>
+                <i class="bi bi-chevron-down nav-chevron"></i>
+            </button>
+            <div class="collapse <?= $isSettingActive ? 'show' : '' ?>" id="navGroupSetting">
+                <ul class="nav-submenu">
+                    <li>
+                        <a href="<?= site_url('master/user') ?>" class="nav-link <?= ($seg1 === 'master' && $seg2 === 'user') ? 'active' : '' ?>">
+                            <i class="bi bi-people-fill"></i> <span>Manajemen Pengguna</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?= site_url('wa/settings') ?>" class="nav-link <?= $seg1 === 'wa' ? 'active' : '' ?>">
+                            <i class="bi bi-whatsapp text-success"></i> <span>Integrasi WhatsApp</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?= site_url('telegram/settings') ?>" class="nav-link <?= $seg1 === 'telegram' ? 'active' : '' ?>">
+                            <i class="bi bi-telegram text-info"></i> <span>Notifikasi Telegram</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Sistem & Pemeliharaan -->
+        <div class="nav-group">
+            <button type="button"
+                    class="nav-link nav-group-toggle <?= $isSystemActive ? 'has-active' : '' ?>"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navGroupSystem"
+                    aria-expanded="<?= $isSystemActive ? 'true' : 'false' ?>"
+                    aria-controls="navGroupSystem">
+                <i class="bi bi-gear-wide-connected"></i>
+                <span>Sistem &amp; Pemeliharaan</span>
+                <i class="bi bi-chevron-down nav-chevron"></i>
+            </button>
+            <div class="collapse <?= $isSystemActive ? 'show' : '' ?>" id="navGroupSystem">
+                <ul class="nav-submenu">
+                    <li>
+                        <a href="<?= site_url('updater') ?>" class="nav-link <?= $seg1 === 'updater' ? 'active' : '' ?>">
+                            <i class="bi bi-cloud-arrow-down-fill text-info"></i> <span>Pembaruan Sistem</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?= site_url('dokumentasi') ?>" class="nav-link <?= $seg1 === 'dokumentasi' ? 'active' : '' ?>">
+                            <i class="bi bi-journal-code"></i> <span>Dokumentasi &amp; Changelog</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?= site_url('master/pembersihan') ?>" class="nav-link nav-link-danger <?= ($seg1 === 'master' && $seg2 === 'pembersihan') ? 'active' : '' ?>">
+                            <i class="bi bi-trash3-fill text-danger"></i> <span>Pembersihan Data</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
         <?php endif; ?>
     </nav>
 

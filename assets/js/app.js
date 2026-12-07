@@ -85,9 +85,9 @@ $(function () {
         }
     });
 
-    // Close mobile drawer when clicking any sidebar navigation link
+    // Close mobile drawer when clicking any sidebar navigation link (except collapsible group toggles)
     if (sidebar) {
-        sidebar.querySelectorAll('.nav-link').forEach(function (link) {
+        sidebar.querySelectorAll('.nav-link:not([data-bs-toggle="collapse"])').forEach(function (link) {
             link.addEventListener('click', function () {
                 if (isMobile()) {
                     closeMobileSidebar();

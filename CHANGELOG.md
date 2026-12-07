@@ -3,6 +3,21 @@ Semua perubahan penting pada proyek **SIPA (Sistem Informasi Pengelolaan Aset) -
 
 Format changelog ini mengacu pada prinsip [Keep a Changelog](https://keepachangelog.com/id/1.0.0/) dan mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.11.0] - 2026-12-07
+
+### 🚀 Ditambahkan (Added)
+- **Modul Pembaruan Sistem & Rollback GitHub untuk VPS ([`application/controllers/Updater.php`](application/controllers/Updater.php), [`application/views/updater/index.php`](application/views/updater/index.php), [`application/config/routes.php`](application/config/routes.php)):**
+  - **Cek & Tarik Pembaruan Tanpa SSH (`/updater`):** Memungkinkan Administrator menarik update kode aplikasi langsung dari repositori GitHub (`git fetch` & `git pull --ff-only`) melalui antarmuka web tanpa perlu login ke server VPS.
+  - **Fitur Rollback Multi-Versi & Rollback Cepat:** Menampilkan 20 riwayat commit terakhir lengkap dengan tombol **Rollback** ke versi sebelumnya apabila ditemukan bug, tombol **Rollback Cepat** ke commit sebelum update terakhir, serta tombol **Ke Terbaru** untuk kembali ke HEAD remote setelah perbaikan di-push.
+  - **Proteksi Keamanan Berlapis:** Khusus `Admin_Controller`, wajib verifikasi ulang **password administrator** untuk aksi *Pull* dan *Rollback*, mekanisme *lock file* anti-eksekusi ganda, sanitasi token URL, opsi *auto-stash* jika terdapat perubahan lokal, deteksi otomatis file migrasi `.sql` yang berubah, pembersihan `opcache_reset()`, serta log audit riwayat eksekusi (`application/logs/updater_history.json` & `log_aktivitas`).
+  - **Console Output Terminal Live:** Menampilkan output eksekusi Git secara transparan langsung di halaman admin.
+
+### ✨ Diubah (Changed)
+- **Penataan Ulang Side Menu Collapsible / Accordion ([`application/views/templates/header.php`](application/views/templates/header.php), [`assets/css/app.css`](assets/css/app.css), [`assets/js/app.js`](assets/js/app.js)):**
+  - Mengelompokkan ulang menu navigasi sidebar menjadi grup collapsible yang rapi (*RKBMD*, *Standar Harga (SSH)*, *Standar Biaya (SBU)*, *Master Data*, *Pengaturan & Integrasi*, serta *Sistem & Pemeliharaan*).
+  - Menggabungkan menu *Verifikasi Usulan RKBMD* ke dalam grup *RKBMD* agar konsisten dengan modul SSH & SBU, sekaligus mempertahankan akses 1-klik bagi role `verifikator`.
+  - Grup menu yang sedang aktif terbuka otomatis dengan highlight indikator, garis hierarki submenu, serta penyesuaian mobile drawer agar klik tombol grup tidak menutup sidebar.
+
 ## [2.10.2] - 2026-10-13
 
 ### 🚀 Ditambahkan (Added)
