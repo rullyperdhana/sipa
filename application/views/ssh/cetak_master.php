@@ -302,6 +302,7 @@
                 2. Menjadi pedoman resmi acuan belanja dan pengusulan RKBMD serta RKA SKPD Tahun Anggaran <?= (int)$filter['tahun'] ?>.<br>
                 3. Terhubung secara terintegrasi dengan kodefikasi rekening belanja Sistem Informasi Pembangunan Daerah (SIPD RI).
             </div>
+            <?= function_exists('render_doc_qr_block') ? render_doc_qr_block('Katalog Master ' . ($tipe ?? 'SSH'), 'Daftar Master Data ' . ($tipe ?? 'SSH') . ' TA ' . (int)($filter['tahun'] ?? date('Y')), (int)($filter['tahun'] ?? date('Y')), 'BKAD Kabupaten Tapin', count($list ?? []) . ' Item Tercetak') : '' ?>
         </div>
         <div class="col-5 text-center">
             <p class="mb-1">Rantau, <?= tanggal_id(date('Y-m-d')) ?></p>

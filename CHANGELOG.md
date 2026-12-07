@@ -3,6 +3,26 @@ Semua perubahan penting pada proyek **SIPA (Sistem Informasi Pengelolaan Aset) -
 
 Format changelog ini mengacu pada prinsip [Keep a Changelog](https://keepachangelog.com/id/1.0.0/) dan mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.0] - 2026-12-07
+
+### 🚀 Ditambahkan (Added)
+- **Perluasan Keamanan Cloudflare Turnstile ke Halaman Publik ([`application/controllers/Register.php`](application/controllers/Register.php), [`application/views/auth/register.php`](application/views/auth/register.php), [`application/controllers/Forgot_password.php`](application/controllers/Forgot_password.php), [`application/views/auth/forgot_password.php`](application/views/auth/forgot_password.php)):**
+  - Menerapkan verifikasi anti-bot Cloudflare Turnstile pada halaman Pendaftaran Mandiri (`/register`) dan Lupa Password (`/forgot-password`) dengan fallback otomatis ke captcha matematika apabila Turnstile sedang dinonaktifkan.
+- **Modul Utilitas Sistem & Tata Kelola Audit ([`application/controllers/Sistem.php`](application/controllers/Sistem.php), [`application/views/sistem/`](application/views/sistem/audit_log.php)):**
+  - **Monitoring Audit Log (`/sistem/audit_log`):** Antarmuka pemantauan `log_aktivitas` lengkap dengan statistik KPI, filter pencarian/aksi/modul/rentang tanggal, pagination, serta **Export CSV** (UTF-8 BOM) untuk keperluan audit Inspektorat/BPK.
+  - **Backup & Download Database MySQL Tanpa Shell (`/sistem/backup_db`):** Ekspor seluruh tabel database ke format terkompresi `.sql.gz` menggunakan PHP MySQLi murni (tanpa `exec`/`mysqldump`), rotasi otomatis 10 arsip terakhir di `application/backups/db/`, serta fitur unduh dan hapus arsip.
+  - **Mode Pemeliharaan (`/sistem/maintenance` & [`MY_Controller.php`](application/core/MY_Controller.php)):** Toggle aktivasi *Maintenance Mode* (HTTP 503 dengan pesan & estimasi selesai khusus bagi pengguna non-admin, sementara Administrator tetap memiliki akses penuh disertai banner pengingat di top content).
+  - **Pengingat Jadwal Akan Tutup:** Daftar SKPD yang masih memiliki usulan berstatus `Draft` atau `Direvisi` menjelang penutupan jadwal, lengkap dengan pengiriman pengingat 1-klik ke **Notifikasi In-App Operator SKPD** dan **Ringkasan Bot Telegram BKAD**.
+- **QR Code Verifikasi Keaslian Dokumen Cetak ([`application/helpers/app_helper.php`](application/helpers/app_helper.php), [`application/controllers/Verifikasi_dokumen.php`](application/controllers/Verifikasi_dokumen.php), [`application/views/verifikasi/dokumen_publik.php`](application/views/verifikasi/dokumen_publik.php)):**
+  - Menyematkan blok QR Code bertanda tangan HMAC-SHA256 pada cetakan resmi Katalog Master SSH/SBU (`cetak_master.php`) dan Laporan Rekapitulasi (`cetak_rekap.php`), terhubung ke halaman validasi publik `/verifikasi-dokumen`.
+- **Timeline Pelacakan Progres Usulan (*Tracking Resi*) ([`application/views/templates/tracking_timeline.php`](application/views/templates/tracking_timeline.php), [`application/views/ssh/surat_detail.php`](application/views/ssh/surat_detail.php), [`application/views/rkbmd/detail.php`](application/views/rkbmd/detail.php)):**
+  - Menampilkan stepper progres visual (`Draft → Diajukan → Diverifikasi → Ditetapkan` / `Direvisi` / `Ditolak`) beserta tanggal tiap tahapan pada halaman detail surat usulan SSH/SBU dan detail RKBMD.
+
+### ✨ Diubah & Dibersihkan (Refactored / Cleaned)
+- **Penyatuan Duplikasi Controller SSH & SBU ([`application/core/Standar_harga_controller.php`](application/core/Standar_harga_controller.php), [`application/controllers/Ssh.php`](application/controllers/Ssh.php), [`application/controllers/Sbu.php`](application/controllers/Sbu.php)):**
+  - Memusatkan ~1.380 baris logika bersama ke base controller abstrak `Standar_harga_controller` agar pemeliharaan dan perbaikan bug SSH & SBU selalu sinkron.
+- **Pembersihan Berkas Sisa:** Menghapus berkas kosong `application/controllers/Auth.php` (0 byte) dan duplikat `application/views/rkbmd/cetak_pengadaan(1).php`.
+
 ## [2.12.0] - 2026-12-07
 
 ### 🛡️ Ditambahkan (Security / Added)

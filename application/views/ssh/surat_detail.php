@@ -79,6 +79,20 @@ $isLocked = !in_array($surat->status_proses, ['Draft', 'Direvisi'], TRUE);
     </div>
 </div>
 
+<!-- Timeline Pelacakan Progres Surat Usulan -->
+<?php
+$this->load->view('templates/tracking_timeline', [
+    'track_status' => $surat->status_proses ?? 'Draft',
+    'track_mode'   => 'standar',
+    'track_dates'  => [
+        'draft'        => !empty($surat->created_at) ? date('d/m/Y', strtotime($surat->created_at)) : '',
+        'diajukan'     => !empty($surat->tanggal_surat) ? date('d/m/Y', strtotime($surat->tanggal_surat)) : '',
+        'diverifikasi' => !empty($surat->updated_at) && in_array($surat->status_proses, ['Diverifikasi', 'Ditetapkan'], TRUE) ? date('d/m/Y', strtotime($surat->updated_at)) : '',
+        'ditetapkan'   => !empty($surat->updated_at) && $surat->status_proses === 'Ditetapkan' ? date('d/m/Y', strtotime($surat->updated_at)) : '',
+    ]
+]);
+?>
+
 <!-- Card Informasi Surat Usulan -->
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body p-4">

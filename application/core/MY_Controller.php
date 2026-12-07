@@ -33,6 +33,23 @@ class MY_Controller extends CI_Controller
             ->set_header('Pragma: no-cache');
 
         $this->currentUser = $this->auth->user();
+
+        // Enforce Mode Pemeliharaan (Maintenance Mode) untuk non-admin
+        if (function_exists('get_setting') && get_setting('maintenance_mode', '0') === '1') {
+            $ctrl = strtolower((string) $this->router->fetch_class());
+            $isAdmin = (!empty($this->currentUser) && ($this->currentUser->role ?? '') === 'admin');
+            $allowedControllers = ['login', 'verifikasi_dokumen'];
+            if (!$isAdmin && !in_array($ctrl, $allowedControllers, TRUE)) {
+                http_response_code(503);
+                header('Retry-After: 600');
+                $maintData = [
+                    'maint_message' => get_setting('maintenance_message', 'Sistem SIPA sedang dalam pemeliharaan terjadwal oleh Administrator BKAD Kabupaten Tapin.'),
+                    'maint_until'   => get_setting('maintenance_until', '')
+                ];
+                echo $this->load->view('errors/maintenance', $maintData, TRUE);
+                exit;
+            }
+        }
     }
 }
 

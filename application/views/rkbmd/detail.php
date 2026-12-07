@@ -17,6 +17,19 @@
     </div>
 </div>
 
+<!-- Timeline Pelacakan Usulan RKBMD -->
+<?php
+$this->load->view('templates/tracking_timeline', [
+    'track_status' => $usulan->status ?? 'draft',
+    'track_mode'   => 'rkbmd',
+    'track_dates'  => [
+        'draft'        => !empty($usulan->created_at) ? date('d/m/Y', strtotime($usulan->created_at)) : '',
+        'diajukan'     => !empty($usulan->tanggal_usulan) ? date('d/m/Y', strtotime($usulan->tanggal_usulan)) : '',
+        'diverifikasi' => !empty($usulan->verified_at) ? date('d/m/Y', strtotime($usulan->verified_at)) : '',
+    ]
+]);
+?>
+
 <?php if ($usulan->catatan_verifikator): ?>
 <div class="alert alert-<?= $usulan->status === 'ditolak' ? 'danger' : ($usulan->status === 'revisi' ? 'warning' : 'info') ?> d-flex gap-3">
     <i class="bi bi-chat-left-text-fill fs-4"></i>

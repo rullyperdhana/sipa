@@ -181,7 +181,9 @@
 
     <!-- Tanda Tangan -->
     <div class="row ttd-box">
-        <div class="col-7"></div>
+        <div class="col-7">
+            <?= function_exists('render_doc_qr_block') ? render_doc_qr_block('Laporan Rekapitulasi SIPA', 'Rekapitulasi ' . strtoupper($jenis ?? 'RKBMD'), $tahun ?? date('Y'), $namaSkpd ?? 'Seluruh SKPD') : '' ?>
+        </div>
         <div class="col-5 text-center">
             <p class="mb-1">Rantau, <?= tanggal_id(date('Y-m-d')) ?></p>
             <p class="mb-5"><strong>KEPALA BADAN KEUANGAN<br>DAN ASET DAERAH KABUPATEN TAPIN</strong></p>

@@ -355,3 +355,65 @@ if (!function_exists('get_daftar_tahun_anggaran')) {
         return array_values($years);
     }
 }
+
+/**
+ * Menghasilkan kunci HMAC internal untuk tanda tangan QR Verifikasi Keaslian Dokumen.
+ */
+if (!function_exists('get_doc_verify_secret')) {
+    function get_doc_verify_secret() {
+        $CI =& get_instance();
+        $key = (string) $CI->config->item('encryption_key');
+        if ($key === '') {
+            $key = 'sipa-bkad-tapin-doc-verify-v1-' . (string) $CI->config->item('base_url');
+        }
+        return hash('sha256', 'doc_qr|' . $key);
+    }
+}
+
+/**
+ * Membuat tautan verifikasi dokumen bertanda tangan HMAC untuk QR Code cetakan resmi.
+ */
+if (!function_exists('generate_doc_verify_url')) {
+    function generate_doc_verify_url($modul, $judul, $tahun = null, $skpd = '', $extra = '') {
+        $payload = [
+            'm' => (string) $modul,
+            'j' => (string) $judul,
+            't' => (int) ($tahun ?: (function_exists('get_tahun_anggaran') ? get_tahun_anggaran() : date('Y'))),
+            's' => (string) $skpd,
+            'x' => (string) $extra,
+            'd' => date('Y-m-d H:i')
+        ];
+        $encoded = rtrim(strtr(base64_encode(json_encode($payload, JSON_UNESCAPED_UNICODE)), '+/', '-_'), '=');
+        $sig     = substr(hash_hmac('sha256', $encoded, get_doc_verify_secret()), 0, 20);
+        return site_url('verifikasi-dokumen') . '?p=' . rawurlencode($encoded) . '&s=' . rawurlencode($sig);
+    }
+}
+
+/**
+ * Merender blok QR Code Verifikasi Keaslian Dokumen pada halaman cetak.
+ */
+if (!function_exists('render_doc_qr_block')) {
+    function render_doc_qr_block($modul, $judul, $tahun = null, $skpd = '', $extra = '') {
+        static $qrScriptLoaded = false;
+        $verifyUrl = generate_doc_verify_url($modul, $judul, $tahun, $skpd, $extra);
+        $domId = 'sipaQr_' . substr(md5($verifyUrl . microtime(true)), 0, 8);
+        $codeShort = strtoupper(substr(hash('sha256', $verifyUrl), 0, 10));
+
+        $html = '';
+        if (!$qrScriptLoaded) {
+            $html .= '<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>';
+            $qrScriptLoaded = true;
+        }
+        $safeUrlJson = json_encode($verifyUrl, JSON_UNESCAPED_SLASHES);
+        $html .= '<div class="d-inline-flex align-items-center gap-2 p-2 border rounded bg-white mt-2" style="max-width: 340px;">';
+        $html .= '  <div id="' . $domId . '" style="width:74px;height:74px;flex-shrink:0;"></div>';
+        $html .= '  <div style="font-size:10px;line-height:1.35;color:#374151;text-align:left;">';
+        $html .= '    <div class="fw-bold text-dark">QR Verifikasi Keaslian Dokumen</div>';
+        $html .= '    <div>Pindai QR untuk memeriksa keabsahan dokumen resmi SIPA BKAD Kab. Tapin.</div>';
+        $html .= '    <div class="mt-0.5" style="font-family:monospace;color:#1e6091;">ID: ' . htmlspecialchars($codeShort, ENT_QUOTES, 'UTF-8') . '</div>';
+        $html .= '  </div>';
+        $html .= '</div>';
+        $html .= '<script>(function(){var el=document.getElementById("' . $domId . '");if(el&&typeof QRCode!=="undefined"){new QRCode(el,{text:' . $safeUrlJson . ',width:74,height:74,correctLevel:QRCode.CorrectLevel.M});}})();</script>';
+        return $html;
+    }
+}

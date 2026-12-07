@@ -7,6 +7,9 @@
 <title><?= e($title ?? 'Registrasi Akun - SIPA') ?></title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+<?php if (!empty($turnstile_enabled)): ?>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<?php endif; ?>
 <style>
 :root {
     --primary: #1e6091;
@@ -296,11 +299,20 @@ body {
                     </div>
                 </div>
 
-                <!-- Anti-Bot Math Captcha -->
+                <!-- Verifikasi Anti-Bot (Cloudflare Turnstile atau Fallback Math Captcha) -->
+                <?php if (!empty($turnstile_enabled) && !empty($turnstile_site_key)): ?>
+                <div class="mt-2 mb-1 d-flex justify-content-center">
+                    <div class="cf-turnstile"
+                         data-sitekey="<?= e($turnstile_site_key) ?>"
+                         data-theme="<?= e($turnstile_theme ?? 'light') ?>"
+                         data-language="id"></div>
+                </div>
+                <?php else: ?>
                 <div class="form-floating mt-1">
                     <input type="number" name="captcha" id="captcha" class="form-control" placeholder="Jawaban Keamanan" required autocomplete="off">
                     <label for="captcha"><i class="bi bi-shield-check me-1 text-primary"></i>Verifikasi Keamanan: <?= e($captcha_question) ?> *</label>
                 </div>
+                <?php endif; ?>
 
                 <button type="submit" class="btn btn-auth mt-3">
                     <i class="bi bi-person-plus-fill me-1"></i>Daftarkan Akun

@@ -1,15 +1,13 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Forgot_password extends CI_Controller
+class Forgot_password extends MY_Controller
 {
     public function __construct()
     {
         parent::__construct();
-        $this->load->library('form_validation');
+        $this->load->library(['form_validation', 'turnstile_service']);
         $this->load->helper('form');
-        // Load email library if you plan to send actual emails
-        // $this->load->library('email');
     }
 
     public function index()
@@ -18,7 +16,13 @@ class Forgot_password extends CI_Controller
             redirect('dashboard');
         }
 
-        $data['title'] = 'Lupa Password - SIRKBMD';
+        $turnstileEnabled = $this->turnstile_service->isEnabled();
+        $data = [
+            'title'              => 'Lupa Password - SIPA Kabupaten Tapin',
+            'turnstile_enabled'  => $turnstileEnabled,
+            'turnstile_site_key' => $turnstileEnabled ? $this->turnstile_service->getSiteKey() : '',
+            'turnstile_theme'    => $turnstileEnabled ? $this->turnstile_service->getTheme() : 'light'
+        ];
         $this->load->view('auth/forgot_password', $data);
     }
 
@@ -26,6 +30,16 @@ class Forgot_password extends CI_Controller
     {
         if ($this->auth->check()) {
             redirect('dashboard');
+        }
+
+        if ($this->turnstile_service->isEnabled()) {
+            $cfToken = (string) $this->input->post('cf-turnstile-response', FALSE);
+            $tsCheck = $this->turnstile_service->verify($cfToken);
+            if (empty($tsCheck['success'])) {
+                $this->session->set_flashdata('danger', $tsCheck['message']);
+                redirect('forgot-password');
+                return;
+            }
         }
 
         $this->form_validation->set_rules('email', 'Email', 'required|trim|valid_email|max_length[100]');

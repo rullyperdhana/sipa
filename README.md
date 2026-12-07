@@ -1,7 +1,7 @@
 # SIPA - Sistem Informasi Pengelolaan Aset
 ### Pemerintah Kabupaten Tapin &bull; BKAD
 
-[![Version](https://img.shields.io/badge/version-2.12.0-blue.svg)](https://github.com/rullyperdhana/sipa/blob/main/application/config/config.php)
+[![Version](https://img.shields.io/badge/version-2.13.0-blue.svg)](https://github.com/rullyperdhana/sipa/blob/main/application/config/config.php)
 [![PHP](https://img.shields.io/badge/PHP-8.1%20%7C%208.2%20%7C%208.3%20%7C%208.4-777BB4.svg?logo=php&logoColor=white)](https://www.php.net/)
 [![Framework](https://img.shields.io/badge/Framework-CodeIgniter%203-EF4444.svg?logo=codeigniter&logoColor=white)](https://codeigniter.com/)
 [![Database](https://img.shields.io/badge/Database-MySQL%208.0%20%7C%20MariaDB-4479A1.svg?logo=mysql&logoColor=white)](https://www.mysql.com/)
@@ -537,6 +537,7 @@ Aplikasi menyediakan endpoint JSON terproteksi sesi untuk integrasi Select2 dan 
 
 Lihat rincian lengkap riwayat pembaruan sistem di file [CHANGELOG.md](CHANGELOG.md).
 
+- **v2.13.0 (2026-12-07):** Suite Keamanan, Tata Kelola Audit, Backup DB & Refactoring Mayor - Perluasan Cloudflare Turnstile ke `/register` & `/forgot-password`; Halaman Monitoring Audit Log + Export CSV (`/sistem/audit_log`); Backup & Download Database MySQL `.sql.gz` murni PHP tanpa shell (`/sistem/backup_db`); Mode Pemeliharaan & Pengingat Jadwal Akan Tutup via In-App/Telegram (`/sistem/maintenance`); QR Code Verifikasi Keaslian Dokumen Cetak bertanda tangan HMAC (`/verifikasi-dokumen`); Timeline Pelacakan Progres Usulan pada detail SSH/SBU & RKBMD; serta penyatuan controller `Ssh.php` & `Sbu.php` ke `Standar_harga_controller.php` dan pembersihan berkas sisa.
 - **v2.12.0 (2026-12-07):** Integrasi Keamanan Anti-Bot Cloudflare Turnstile pada Halaman Login (`Turnstile_service.php`) - Verifikasi token server-side ke Cloudflare `siteverify` API dengan dukungan `CF-Connecting-IP`, widget Turnstile adaptif berbahasa Indonesia di halaman login, serta panel konfigurasi Site Key, Secret Key, dan tema widget langsung di **Manajemen Pengguna → Pengaturan Sesi & Keamanan** (lengkap dengan proteksi anti-lockout).
 - **v2.11.1 (2026-12-07):** Peningkatan Keamanan Modul Pembaruan Sistem ke Mode Tanpa Shell (GitHub REST API + ZIP + Auto Backup Snapshot) - Menghilangkan ketergantungan pada `proc_open`/`exec` di `php.ini` VPS; menggunakan PHP `cURL` & `ZipArchive` dengan proteksi path sensitif, backup snapshot lokal otomatis (maks. 5 rilis) untuk rollback instan, rollback ke commit GitHub tertentu, serta dukungan token opsional untuk repositori private.
 - **v2.11.0 (2026-12-07):** Penataan Ulang Side Menu Collapsible & Modul Pembaruan Sistem / Rollback GitHub (`/updater`) - Pengelompokan ulang navigasi sidebar menjadi grup accordion/collapsible yang rapi (*RKBMD*, *SSH*, *SBU*, *Master Data*, *Pengaturan & Integrasi*, *Sistem & Pemeliharaan*) serta fitur tarik update langsung dari GitHub dan rollback ke versi sebelumnya via Git CLI di VPS dengan verifikasi password admin, deteksi file `.sql`, console output log, dan riwayat audit eksekusi.

@@ -6,7 +6,7 @@ class Register extends MY_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->library('form_validation');
+        $this->load->library(['form_validation', 'turnstile_service']);
         $this->load->helper('form');
         $this->load->model('skpd_model');
     }
@@ -17,19 +17,27 @@ class Register extends MY_Controller
             redirect('dashboard');
         }
 
-        $regEnabled = function_exists('get_setting') ? get_setting('registration_enabled', '1') : '1';
-        $isClosed   = ($regEnabled === '0');
+        $regEnabled       = function_exists('get_setting') ? get_setting('registration_enabled', '1') : '1';
+        $isClosed         = ($regEnabled === '0');
+        $turnstileEnabled = $this->turnstile_service->isEnabled();
 
-        // Generate Math Captcha Anti-Bot
-        $n1 = rand(2, 9);
-        $n2 = rand(1, 9);
-        $this->session->set_userdata('reg_captcha_ans', $n1 + $n2);
+        // Generate Math Captcha Anti-Bot (fallback bila Turnstile nonaktif)
+        $captchaQuestion = '';
+        if (!$turnstileEnabled) {
+            $n1 = rand(2, 9);
+            $n2 = rand(1, 9);
+            $this->session->set_userdata('reg_captcha_ans', $n1 + $n2);
+            $captchaQuestion = "Berapa hasil {$n1} + {$n2} ?";
+        }
 
         $data = [
             'title'               => 'Pendaftaran Akun Baru - SIPA Kabupaten Tapin',
             'skpd_list'           => $this->skpd_model->get_all_skpd_active(),
             'is_closed'           => $isClosed,
-            'captcha_question'    => "Berapa hasil {$n1} + {$n2} ?",
+            'turnstile_enabled'   => $turnstileEnabled,
+            'turnstile_site_key'  => $turnstileEnabled ? $this->turnstile_service->getSiteKey() : '',
+            'turnstile_theme'     => $turnstileEnabled ? $this->turnstile_service->getTheme() : 'light',
+            'captcha_question'    => $captchaQuestion,
             'require_approval'    => (function_exists('get_setting') ? get_setting('registration_require_approval', '1') : '1') === '1'
         ];
 
@@ -57,29 +65,53 @@ class Register extends MY_Controller
         $this->form_validation->set_rules('skpd_id', 'SKPD', 'required|integer');
         $this->form_validation->set_rules('password', 'Password', 'required|min_length[8]|max_length[200]');
         $this->form_validation->set_rules('password_confirm', 'Konfirmasi Password', 'required|matches[password]');
-        $this->form_validation->set_rules('captcha', 'Kode Keamanan (Captcha)', 'required|integer');
+        $turnstileEnabled = $this->turnstile_service->isEnabled();
+        if (!$turnstileEnabled) {
+            $this->form_validation->set_rules('captcha', 'Kode Keamanan (Captcha)', 'required|integer');
+        }
 
-        $captchaUser = (int) $this->input->post('captcha');
-        $captchaValid = ($captchaUser === (int) $this->session->userdata('reg_captcha_ans'));
+        $captchaValid = TRUE;
+        $captchaError = '';
+        if ($turnstileEnabled) {
+            $cfToken = (string) $this->input->post('cf-turnstile-response', FALSE);
+            $tsCheck = $this->turnstile_service->verify($cfToken);
+            if (empty($tsCheck['success'])) {
+                $captchaValid = FALSE;
+                $captchaError = $tsCheck['message'];
+            }
+        } else {
+            $captchaUser = (int) $this->input->post('captcha');
+            $captchaValid = ($captchaUser === (int) $this->session->userdata('reg_captcha_ans'));
+            if (!$captchaValid) {
+                $captchaError = 'Jawaban kode keamanan (Captcha) salah. Silakan coba kembali.';
+            }
+        }
 
         if ($this->form_validation->run() === FALSE || !$captchaValid) {
             if (!$captchaValid && $this->form_validation->run() !== FALSE) {
-                $this->session->set_flashdata('danger', 'Jawaban kode keamanan (Captcha) salah. Silakan coba kembali.');
+                $this->session->set_flashdata('danger', $captchaError);
             } else {
                 $this->session->set_flashdata('danger', validation_errors());
             }
 
-            // Regenerate captcha baru
-            $n1 = rand(2, 9);
-            $n2 = rand(1, 9);
-            $this->session->set_userdata('reg_captcha_ans', $n1 + $n2);
+            // Regenerate captcha baru bila fallback aktif
+            $captchaQuestion = '';
+            if (!$turnstileEnabled) {
+                $n1 = rand(2, 9);
+                $n2 = rand(1, 9);
+                $this->session->set_userdata('reg_captcha_ans', $n1 + $n2);
+                $captchaQuestion = "Berapa hasil {$n1} + {$n2} ?";
+            }
 
             $data = [
-                'title'            => 'Pendaftaran Akun Baru - SIPA Kabupaten Tapin',
-                'skpd_list'        => $this->skpd_model->get_all_skpd_active(),
-                'is_closed'        => FALSE,
-                'captcha_question' => "Berapa hasil {$n1} + {$n2} ?",
-                'require_approval' => (function_exists('get_setting') ? get_setting('registration_require_approval', '1') : '1') === '1'
+                'title'              => 'Pendaftaran Akun Baru - SIPA Kabupaten Tapin',
+                'skpd_list'          => $this->skpd_model->get_all_skpd_active(),
+                'is_closed'          => FALSE,
+                'turnstile_enabled'  => $turnstileEnabled,
+                'turnstile_site_key' => $turnstileEnabled ? $this->turnstile_service->getSiteKey() : '',
+                'turnstile_theme'    => $turnstileEnabled ? $this->turnstile_service->getTheme() : 'light',
+                'captcha_question'   => $captchaQuestion,
+                'require_approval'   => (function_exists('get_setting') ? get_setting('registration_require_approval', '1') : '1') === '1'
             ];
             $this->load->view('auth/register', $data);
             return;

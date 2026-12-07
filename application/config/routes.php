@@ -139,6 +139,20 @@ $route['updater/pull']            = 'updater/pull';
 $route['updater/rollback']        = 'updater/rollback';
 $route['updater/delete_snapshot'] = 'updater/delete_snapshot';
 
+// ===== Utilitas Sistem: Audit Log, Backup DB, Maintenance & Pengingat (Admin Only) =====
+$route['sistem/audit_log']                    = 'sistem/audit_log';
+$route['sistem/audit_log_export']             = 'sistem/audit_log_export';
+$route['sistem/backup_db']                    = 'sistem/backup_db';
+$route['sistem/backup_db_create']             = 'sistem/backup_db_create';
+$route['sistem/backup_db_download/(:any)']    = 'sistem/backup_db_download/$1';
+$route['sistem/backup_db_delete']             = 'sistem/backup_db_delete';
+$route['sistem/maintenance']                  = 'sistem/maintenance';
+$route['sistem/maintenance_save']             = 'sistem/maintenance_save';
+$route['sistem/send_reminder_jadwal']         = 'sistem/send_reminder_jadwal';
+
+// ===== Verifikasi Publik QR Code Keaslian Dokumen =====
+$route['verifikasi-dokumen']                  = 'verifikasi_dokumen/index';
+
 // ===== AJAX Endpoints =====
 $route['ajax/barang/search']              = 'ajax/search_barang';
 $route['ajax/bmd/search']                 = 'ajax/search_bmd';

@@ -64,7 +64,7 @@ $userRole = !empty($user->role) ? $user->role : '';
     $isSbuActive     = ($seg1 === 'sbu');
     $isMasterActive  = ($seg1 === 'master' && in_array($seg2, ['skpd', 'barang', 'kode_barang_sipd', 'barang_sipd', 'akun_belanja', 'akun', 'satuan', 'periode']));
     $isSettingActive = (($seg1 === 'master' && $seg2 === 'user') || in_array($seg1, ['wa', 'telegram']));
-    $isSystemActive  = (in_array($seg1, ['dokumentasi', 'updater']) || ($seg1 === 'master' && $seg2 === 'pembersihan'));
+    $isSystemActive  = (in_array($seg1, ['dokumentasi', 'updater', 'sistem']) || ($seg1 === 'master' && $seg2 === 'pembersihan'));
     ?>
 
     <nav class="sidebar-nav">
@@ -374,6 +374,21 @@ $userRole = !empty($user->role) ? $user->role : '';
                         </a>
                     </li>
                     <li>
+                        <a href="<?= site_url('sistem/backup_db') ?>" class="nav-link <?= ($seg1 === 'sistem' && strpos($seg2, 'backup_db') === 0) ? 'active' : '' ?>">
+                            <i class="bi bi-database-fill-down text-success"></i> <span>Backup Database</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?= site_url('sistem/audit_log') ?>" class="nav-link <?= ($seg1 === 'sistem' && strpos($seg2, 'audit_log') === 0) ? 'active' : '' ?>">
+                            <i class="bi bi-activity text-warning"></i> <span>Log Aktivitas</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?= site_url('sistem/maintenance') ?>" class="nav-link <?= ($seg1 === 'sistem' && $seg2 === 'maintenance') ? 'active' : '' ?>">
+                            <i class="bi bi-tools"></i> <span>Mode Pemeliharaan</span>
+                        </a>
+                    </li>
+                    <li>
                         <a href="<?= site_url('dokumentasi') ?>" class="nav-link <?= $seg1 === 'dokumentasi' ? 'active' : '' ?>">
                             <i class="bi bi-journal-code"></i> <span>Dokumentasi &amp; Changelog</span>
                         </a>
@@ -510,4 +525,13 @@ $userRole = !empty($user->role) ? $user->role : '';
     </header>
 
     <div class="content-wrapper">
+        <?php if ($userRole === 'admin' && function_exists('get_setting') && get_setting('maintenance_mode', '0') === '1'): ?>
+        <div class="alert alert-warning border-warning d-flex justify-content-between align-items-center py-2 px-3 mb-3 small shadow-sm">
+            <div>
+                <i class="bi bi-cone-striped me-1"></i>
+                <strong>Mode Pemeliharaan Sedang Aktif!</strong> Pengguna non-admin tidak dapat mengakses aplikasi saat ini.
+            </div>
+            <a href="<?= site_url('sistem/maintenance') ?>" class="btn btn-warning btn-sm py-0.5 px-2 fw-semibold">Kelola</a>
+        </div>
+        <?php endif; ?>
         <?= flash_alert() ?>

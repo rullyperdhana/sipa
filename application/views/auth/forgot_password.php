@@ -7,6 +7,9 @@
 <title><?= e($title ?? 'Lupa Password') ?></title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+<?php if (!empty($turnstile_enabled)): ?>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<?php endif; ?>
 <style>
 :root {
     --primary: #1e6091;
@@ -180,6 +183,15 @@ body {
                        value="<?= e(set_value('email')) ?>" required maxlength="100" autofocus>
                 <label for="email"><i class="bi bi-envelope me-2"></i>Email</label>
             </div>
+
+            <?php if (!empty($turnstile_enabled) && !empty($turnstile_site_key)): ?>
+            <div class="mb-3 d-flex justify-content-center">
+                <div class="cf-turnstile"
+                     data-sitekey="<?= e($turnstile_site_key) ?>"
+                     data-theme="<?= e($turnstile_theme ?? 'light') ?>"
+                     data-language="id"></div>
+            </div>
+            <?php endif; ?>
 
             <button type="submit" class="btn btn-auth mt-3">
                 <i class="bi bi-send me-2"></i>Kirim Link Reset
