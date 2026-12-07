@@ -417,3 +417,22 @@ if (!function_exists('render_doc_qr_block')) {
         return $html;
     }
 }
+
+/**
+ * Mengambil konfigurasi penandatangan dokumen resmi SIPA dari ex_settings.
+ */
+if (!function_exists('get_penandatangan')) {
+    function get_penandatangan() {
+        $get = function ($key, $def) {
+            return function_exists('get_setting') ? (string) get_setting($key, $def) : $def;
+        };
+        return [
+            'kota'      => $get('ttd_kota', 'Rantau'),
+            'jabatan_1' => $get('ttd_jabatan_1', 'KEPALA BADAN KEUANGAN'),
+            'jabatan_2' => $get('ttd_jabatan_2', 'DAN ASET DAERAH KABUPATEN TAPIN'),
+            'nama'      => $get('ttd_nama', 'HARVEY, S.E., M.M.'),
+            'pangkat'   => $get('ttd_pangkat', ''),
+            'nip'       => $get('ttd_nip', '19740512 199803 1 005')
+        ];
+    }
+}

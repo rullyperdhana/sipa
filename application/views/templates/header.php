@@ -63,8 +63,8 @@ $userRole = !empty($user->role) ? $user->role : '';
     $isSshActive     = ($seg1 === 'ssh');
     $isSbuActive     = ($seg1 === 'sbu');
     $isMasterActive  = ($seg1 === 'master' && in_array($seg2, ['skpd', 'barang', 'kode_barang_sipd', 'barang_sipd', 'akun_belanja', 'akun', 'satuan', 'periode']));
-    $isSettingActive = (($seg1 === 'master' && $seg2 === 'user') || in_array($seg1, ['wa', 'telegram']));
-    $isSystemActive  = (in_array($seg1, ['dokumentasi', 'updater', 'sistem']) || ($seg1 === 'master' && $seg2 === 'pembersihan'));
+    $isSettingActive = (($seg1 === 'master' && $seg2 === 'user') || in_array($seg1, ['wa', 'telegram']) || ($seg1 === 'sistem' && strpos($seg2, 'penandatangan') === 0));
+    $isSystemActive  = (in_array($seg1, ['dokumentasi', 'updater']) || ($seg1 === 'sistem' && strpos($seg2, 'penandatangan') !== 0) || ($seg1 === 'master' && $seg2 === 'pembersihan'));
     ?>
 
     <nav class="sidebar-nav">
@@ -348,6 +348,11 @@ $userRole = !empty($user->role) ? $user->role : '';
                     <li>
                         <a href="<?= site_url('telegram/settings') ?>" class="nav-link <?= $seg1 === 'telegram' ? 'active' : '' ?>">
                             <i class="bi bi-telegram text-info"></i> <span>Notifikasi Telegram</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?= site_url('sistem/penandatangan') ?>" class="nav-link <?= ($seg1 === 'sistem' && strpos($seg2, 'penandatangan') === 0) ? 'active' : '' ?>">
+                            <i class="bi bi-pen-fill text-warning"></i> <span>Penandatangan Dokumen</span>
                         </a>
                     </li>
                 </ul>

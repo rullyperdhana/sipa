@@ -3,6 +3,18 @@ Semua perubahan penting pada proyek **SIPA (Sistem Informasi Pengelolaan Aset) -
 
 Format changelog ini mengacu pada prinsip [Keep a Changelog](https://keepachangelog.com/id/1.0.0/) dan mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.1] - 2026-12-08
+
+### 🚀 Ditambahkan (Added)
+- **Pengaturan Penandatangan Dokumen Resmi Dinamis ([`application/controllers/Sistem.php`](application/controllers/Sistem.php), [`application/views/sistem/penandatangan.php`](application/views/sistem/penandatangan.php), [`application/helpers/app_helper.php`](application/helpers/app_helper.php)):**
+  - Menu baru **Administrasi → Pengaturan & Integrasi → Penandatangan Dokumen** (`/sistem/penandatangan`) untuk mengubah Kota/Tempat, Jabatan Baris 1 & 2, Nama Lengkap & Gelar, Pangkat/Golongan (opsional), dan NIP lengkap dengan **live preview** blok tanda tangan.
+  - Otomatis diterapkan pada cetakan **Master Data SSH**, **Master Data SBU**, dan **Laporan Rekapitulasi** (`cetak_master.php` & `cetak_rekap.php`).
+- **Cetak Katalog Master SSH & SBU Per Jilid / Rentang ([`application/core/Standar_harga_controller.php`](application/core/Standar_harga_controller.php), [`application/views/ssh/master_index.php`](application/views/ssh/master_index.php), [`application/views/ssh/cetak_master.php`](application/views/ssh/cetak_master.php)):**
+  - Mendukung pencetakan data di atas 1.000 item secara bertahap **per Jilid** (mis. *Jilid 1: Item 1–1.000*, *Jilid 2: Item 1.001–2.000*, dst. hingga seluruh item selesai) dengan penomoran urut berkesinambungan, dropdown pindah jilid + tombol Sebelumnya/Berikutnya di toolbar cetak, dan informasi Jilid di kop metadata.
+- **Popout Alert Proses & Notifikasi Hasil Global (SweetAlert2) ([`assets/js/app.js`](assets/js/app.js), [`application/views/updater/index.php`](application/views/updater/index.php)):**
+  - Menampilkan dialog popout *loading* (`Sedang Memproses...`) secara otomatis pada setiap pengiriman form `POST`, proses *GitHub Updater*, serta toast popout saat mengunduh ekspor Excel/CSV/Backup DB.
+  - Menampilkan seluruh pesan hasil proses (`flash_alert`) sebagai popout SweetAlert2 yang jelas terlihat.
+
 ## [2.13.0] - 2026-12-07
 
 ### 🚀 Ditambahkan (Added)

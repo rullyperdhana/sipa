@@ -149,6 +149,8 @@ $route['sistem/backup_db_delete']             = 'sistem/backup_db_delete';
 $route['sistem/maintenance']                  = 'sistem/maintenance';
 $route['sistem/maintenance_save']             = 'sistem/maintenance_save';
 $route['sistem/send_reminder_jadwal']         = 'sistem/send_reminder_jadwal';
+$route['sistem/penandatangan']                = 'sistem/penandatangan';
+$route['sistem/penandatangan_save']           = 'sistem/penandatangan_save';
 
 // ===== Verifikasi Publik QR Code Keaslian Dokumen =====
 $route['verifikasi-dokumen']                  = 'verifikasi_dokumen/index';

@@ -111,35 +111,47 @@ $endItem = min($totalRows, $page * $perPage);
            title="Unduh Katalog Master Data dalam format template Excel upload SIPD (form_upload_SIPD.xlsx)">
             <i class="bi bi-file-earmark-excel-fill me-1"></i> Ekspor Format SIPD (.xlsx)
         </a>
+        <?php
+        $perJilid = 1000;
+        $totalJilidMenu = max(1, (int) ceil($totalRows / $perJilid));
+        ?>
         <div class="btn-group">
-            <a href="<?= site_url("{$prefixUrl}/master_data/cetak?" . http_build_query(array_merge($filter, ['limit' => 250]))) ?>" 
+            <a href="<?= site_url("{$prefixUrl}/master_data/cetak?" . http_build_query(array_merge($filter, ['limit' => 1000, 'jilid' => 1, 'autoprint' => 0]))) ?>" 
                target="_blank" 
                class="btn btn-primary"
-               title="Buka Lembar Dokumen Katalog Resmi Lengkap dengan Kop Surat & Tanda Tangan BKAD">
+               title="Buka Lembar Dokumen Katalog Resmi Per Jilid Lengkap dengan Kop Surat & Tanda Tangan BKAD">
                 <i class="bi bi-printer me-1"></i> Cetak Katalog
             </a>
-            <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false" title="Pilihan Cetak Katalog">
+            <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false" title="Pilihan Cetak Katalog Per Jilid">
                 <span class="visually-hidden">Toggle Cetak</span>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="min-width: 290px;">
-                <li><h6 class="dropdown-header text-uppercase small fw-bold text-muted"><i class="bi bi-file-earmark-pdf me-1"></i> Format Cetak Resmi (Kop BKAD)</h6></li>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="min-width: 310px; max-height: 420px; overflow-y: auto;">
+                <li><h6 class="dropdown-header text-uppercase small fw-bold text-muted"><i class="bi bi-journals me-1"></i> Cetak Per Jilid (1.000 Data / Jilid)</h6></li>
+                <?php for ($j = 1; $j <= $totalJilidMenu; $j++):
+                    $jStart = (($j - 1) * $perJilid) + 1;
+                    $jEnd   = min($totalRows, $j * $perJilid);
+                ?>
                 <li>
-                    <a class="dropdown-item py-2" href="<?= site_url("{$prefixUrl}/master_data/cetak?" . http_build_query(array_merge($filter, ['mode' => 'current_page', 'page' => $page, 'per_page' => $perPage]))) ?>" target="_blank">
-                        <i class="bi bi-file-earmark-text text-primary me-2"></i> Cetak Halaman Ini (<?= count($list) ?> Data)
+                    <a class="dropdown-item py-2 d-flex justify-content-between align-items-center" href="<?= site_url("{$prefixUrl}/master_data/cetak?" . http_build_query(array_merge($filter, ['limit' => $perJilid, 'jilid' => $j, 'autoprint' => 0]))) ?>" target="_blank">
+                        <span><i class="bi bi-book text-primary me-2"></i><strong>Jilid <?= $j ?></strong></span>
+                        <span class="badge bg-light text-dark border font-monospace">Item <?= number_format($jStart, 0, ',', '.') ?>&ndash;<?= number_format($jEnd, 0, ',', '.') ?></span>
                     </a>
                 </li>
-                <li>
-                    <a class="dropdown-item py-2" href="<?= site_url("{$prefixUrl}/master_data/cetak?" . http_build_query(array_merge($filter, ['limit' => 250]))) ?>" target="_blank">
-                        <i class="bi bi-file-earmark-spreadsheet text-success me-2"></i> Cetak Sesuai Filter (Maks. 250 Data)
-                    </a>
-                </li>
-                <li>
-                    <a class="dropdown-item py-2" href="<?= site_url("{$prefixUrl}/master_data/cetak?" . http_build_query(array_merge($filter, ['limit' => 500]))) ?>" target="_blank">
-                        <i class="bi bi-files text-warning me-2"></i> Cetak Sesuai Filter (Maks. 500 Data)
-                    </a>
-                </li>
+                <?php endfor; ?>
                 <li><hr class="dropdown-divider"></li>
-                <li><h6 class="dropdown-header text-uppercase small fw-bold text-muted"><i class="bi bi-display me-1"></i> Alternatif</h6></li>
+                <li><h6 class="dropdown-header text-uppercase small fw-bold text-muted"><i class="bi bi-sliders me-1"></i> Opsi Cetak Lainnya</h6></li>
+                <li>
+                    <a class="dropdown-item py-2" href="<?= site_url("{$prefixUrl}/master_data/cetak?" . http_build_query(array_merge($filter, ['mode' => 'current_page', 'page' => $page, 'per_page' => $perPage, 'autoprint' => 0]))) ?>" target="_blank">
+                        <i class="bi bi-file-earmark-text text-success me-2"></i> Cetak Halaman Ini Saja (<?= count($list) ?> Data)
+                    </a>
+                </li>
+                <?php if ($this->currentUser->role === 'admin'): ?>
+                <li>
+                    <a class="dropdown-item py-2" href="<?= site_url('sistem/penandatangan') ?>">
+                        <i class="bi bi-pen-fill text-warning me-2"></i> Atur Penandatangan Dokumen
+                    </a>
+                </li>
+                <?php endif; ?>
                 <li>
                     <a class="dropdown-item py-2" href="javascript:void(0)" onclick="window.print()">
                         <i class="bi bi-browser-chrome text-secondary me-2"></i> Cetak Tampilan Web Langsung

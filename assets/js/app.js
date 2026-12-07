@@ -549,4 +549,92 @@ $(function () {
         }
     });
 
+    // ===== Global Popout Alert Proses (SweetAlert2) =====
+    window.sipaShowLoading = function (title, text) {
+        if (typeof Swal === 'undefined') return;
+        Swal.fire({
+            title: title || 'Sedang Memproses...',
+            html: '<div class="small text-muted">' + (text || 'Mohon tunggu sebentar, sistem sedang memproses permintaan Anda.') + '</div>',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            showConfirmButton: false,
+            didOpen: function () {
+                Swal.showLoading();
+            }
+        });
+    };
+
+    window.sipaHideLoading = function () {
+        if (typeof Swal !== 'undefined' && Swal.isVisible()) {
+            Swal.close();
+        }
+    };
+
+    // Tampilkan popout proses otomatis saat submit form POST (kecuali dibatalkan atau data-no-loading="1")
+    $(document).on('submit', 'form', function (e) {
+        var form = this;
+        var method = (form.getAttribute('method') || 'get').toLowerCase();
+        if (method !== 'post') return;
+        if (form.getAttribute('data-no-loading') === '1') return;
+        if (form.getAttribute('target') === '_blank') return;
+
+        // Tunggu tick singkat agar handler preventDefault / confirm sempat berjalan
+        setTimeout(function () {
+            if (e.isDefaultPrevented()) return;
+            if (typeof form.checkValidity === 'function' && !form.noValidate && !form.checkValidity()) return;
+            var msg = form.getAttribute('data-loading-text') || 'Mohon tunggu sebentar, data sedang diproses oleh server...';
+            window.sipaShowLoading('Sedang Memproses...', msg);
+        }, 10);
+    });
+
+    // Tampilkan toast popout proses saat klik tombol ekspor Excel / CSV
+    $(document).on('click', 'a[href*="export_sipd"], a[href*="audit_log_export"], a[href*="/excel/"], a[href*="backup_db_download"]', function () {
+        if (typeof Swal === 'undefined') return;
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'info',
+            title: 'Menyiapkan berkas unduhan...',
+            showConfirmButton: false,
+            timer: 2800,
+            timerProgressBar: true
+        });
+    });
+
+    // Tampilkan hasil flash_alert() sebagai popout SweetAlert2 yang jelas terlihat
+    (function showFlashPopout() {
+        if (typeof Swal === 'undefined') return;
+        var alertEl = document.querySelector('.content-wrapper > .alert.alert-dismissible');
+        if (!alertEl) return;
+
+        var icon = 'info';
+        var title = 'Informasi';
+        if (alertEl.classList.contains('alert-success')) {
+            icon = 'success';
+            title = 'Berhasil!';
+        } else if (alertEl.classList.contains('alert-danger')) {
+            icon = 'error';
+            title = 'Terjadi Kesalahan';
+        } else if (alertEl.classList.contains('alert-warning')) {
+            icon = 'warning';
+            title = 'Perhatian';
+        }
+
+        var clone = alertEl.cloneNode(true);
+        var closeBtn = clone.querySelector('.btn-close');
+        if (closeBtn) closeBtn.remove();
+        var msgHtml = clone.innerHTML.trim();
+        if (!msgHtml) return;
+
+        Swal.fire({
+            icon: icon,
+            title: title,
+            html: '<div class="small">' + msgHtml + '</div>',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#1e6091',
+            timer: (icon === 'success' || icon === 'info') ? 4500 : undefined,
+            timerProgressBar: (icon === 'success' || icon === 'info')
+        });
+    })();
+
 });

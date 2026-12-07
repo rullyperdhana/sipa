@@ -487,9 +487,13 @@ document.addEventListener('DOMContentLoaded', function () {
             btnCheck.disabled = true;
             btnCheck.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Memeriksa...';
             setConsole('Menghubungi GitHub REST API...');
+            if (typeof window.sipaShowLoading === 'function') {
+                window.sipaShowLoading('Memeriksa Pembaruan...', 'Menghubungi repositori GitHub untuk memeriksa commit terbaru.');
+            }
 
             try {
                 const data = await postUpdater('<?= site_url('updater/check') ?>', {});
+                if (typeof window.sipaHideLoading === 'function') window.sipaHideLoading();
                 setConsole(data.log || data.message);
 
                 if (!data.success) {
@@ -614,9 +618,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
             btnPull.disabled = true;
             setConsole('Membuat backup snapshot & mengunduh paket terbaru dari GitHub... Mohon tunggu.');
+            if (typeof window.sipaShowLoading === 'function') {
+                window.sipaShowLoading('Menarik Update dari GitHub...', 'Membuat backup snapshot lokal, mengunduh arsip ZIP, dan menerapkan pembaruan. Jangan tutup halaman ini.');
+            }
 
             try {
                 const data = await postUpdater('<?= site_url('updater/pull') ?>', { password: password });
+                if (typeof window.sipaHideLoading === 'function') window.sipaHideLoading();
                 setConsole(data.log || data.message);
 
                 if (data.success) {
@@ -674,6 +682,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
             btn.disabled = true;
             setConsole('Memulihkan backup snapshot ' + filename + '...');
+            if (typeof window.sipaShowLoading === 'function') {
+                window.sipaShowLoading('Memulihkan Snapshot...', 'Mengembalikan berkas aplikasi dari backup snapshot ' + filename + '. Mohon tunggu.');
+            }
 
             try {
                 const data = await postUpdater('<?= site_url('updater/rollback') ?>', {
@@ -681,6 +692,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     snapshot_file: filename,
                     password: password
                 });
+                if (typeof window.sipaHideLoading === 'function') window.sipaHideLoading();
                 setConsole(data.log || data.message);
 
                 if (data.success) {

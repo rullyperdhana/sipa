@@ -934,6 +934,8 @@ abstract class Standar_harga_controller extends Auth_Controller
         ];
 
         $totalFiltered = $this->ssh_model->countMasterData($filter);
+        $jilid         = 1;
+        $totalJilid    = 1;
 
         if ($mode === 'current_page') {
             $page = max(1, (int) $this->input->get('page'));
@@ -943,15 +945,25 @@ abstract class Standar_harga_controller extends Auth_Controller
             $printLimit = count($items);
             $startNumber = $offset + 1;
         } else {
-            // Batas maksimal print untuk performa browser & kejelasan dokumen
+            // Mode Per Jilid / Rentang agar ribuan data tetap ringan & rapi saat dijilid
             $limitParam = (int) $this->input->get('limit');
-            $printLimit = ($limitParam > 0) ? min(1000, $limitParam) : 500;
-            $items = $this->ssh_model->getMasterDataPaginated($filter, $printLimit, 0);
-            $startNumber = 1;
+            $printLimit = ($limitParam > 0) ? min(1000, max(50, $limitParam)) : 500;
+            $totalJilid = max(1, (int) ceil($totalFiltered / $printLimit));
+            $jilid      = max(1, min($totalJilid, (int) ($this->input->get('jilid') ?: 1)));
+            $offset     = ($jilid - 1) * $printLimit;
+            $items      = $this->ssh_model->getMasterDataPaginated($filter, $printLimit, $offset);
+            $startNumber = $offset + 1;
         }
 
+        $endNumber = ($totalFiltered > 0 && count($items) > 0) ? ($startNumber + count($items) - 1) : 0;
+        $ttd = function_exists('get_penandatangan') ? get_penandatangan() : [
+            'kota' => 'Rantau', 'jabatan_1' => 'KEPALA BADAN KEUANGAN',
+            'jabatan_2' => 'DAN ASET DAERAH KABUPATEN TAPIN',
+            'nama' => 'HARVEY, S.E., M.M.', 'pangkat' => '', 'nip' => '19740512 199803 1 005'
+        ];
+
         $data = [
-            'title'         => 'Katalog Resmi ' . $this->moduleTitle . ' TA ' . $filter['tahun'],
+            'title'         => 'Katalog Resmi ' . $this->moduleTitle . ' TA ' . $filter['tahun'] . ($totalJilid > 1 ? " (Jilid {$jilid}/{$totalJilid})" : ''),
             'tipe'          => $this->tipe,
             'prefixUrl'     => $this->prefixUrl,
             'moduleTitle'   => $this->moduleTitle,
@@ -960,7 +972,12 @@ abstract class Standar_harga_controller extends Auth_Controller
             'mode'          => $mode,
             'totalFiltered' => $totalFiltered,
             'printLimit'    => $printLimit,
+            'jilid'         => $jilid,
+            'totalJilid'    => $totalJilid,
             'startNumber'   => $startNumber,
+            'endNumber'     => $endNumber,
+            'ttd'           => $ttd,
+            'isAdmin'       => (!empty($this->currentUser) && $this->currentUser->role === 'admin'),
             'printedAt'     => date('Y-m-d H:i:s')
         ];
 

@@ -519,6 +519,60 @@ class Sistem extends Admin_Controller
     }
 
     // =========================================================================
+    // 4. PENGATURAN PENANDATANGAN DOKUMEN RESMI (SSH, SBU & LAPORAN)
+    // =========================================================================
+
+    public function penandatangan()
+    {
+        $ttd = function_exists('get_penandatangan') ? get_penandatangan() : [
+            'kota' => 'Rantau', 'jabatan_1' => 'KEPALA BADAN KEUANGAN',
+            'jabatan_2' => 'DAN ASET DAERAH KABUPATEN TAPIN',
+            'nama' => 'HARVEY, S.E., M.M.', 'pangkat' => '', 'nip' => '19740512 199803 1 005'
+        ];
+
+        $data = [
+            'title' => 'Pengaturan Penandatangan Dokumen',
+            'ttd'   => $ttd,
+            'user'  => $this->currentUser ?? $this->auth->user()
+        ];
+
+        $this->load->view('templates/header', $data);
+        $this->load->view('sistem/penandatangan', $data);
+        $this->load->view('templates/footer');
+    }
+
+    public function penandatangan_save()
+    {
+        if (strtoupper($this->input->method()) !== 'POST') {
+            show_error('Metode tidak diizinkan.', 405);
+        }
+
+        $kota     = trim((string) $this->input->post('ttd_kota', TRUE)) ?: 'Rantau';
+        $jabatan1 = trim((string) $this->input->post('ttd_jabatan_1', TRUE));
+        $jabatan2 = trim((string) $this->input->post('ttd_jabatan_2', TRUE));
+        $nama     = trim((string) $this->input->post('ttd_nama', TRUE));
+        $pangkat  = trim((string) $this->input->post('ttd_pangkat', TRUE));
+        $nip      = trim((string) $this->input->post('ttd_nip', TRUE));
+
+        if ($nama === '') {
+            $this->session->set_flashdata('danger', 'Nama pejabat penandatangan wajib diisi.');
+            redirect('sistem/penandatangan');
+            return;
+        }
+
+        set_setting('ttd_kota', $kota);
+        set_setting('ttd_jabatan_1', $jabatan1);
+        set_setting('ttd_jabatan_2', $jabatan2);
+        set_setting('ttd_nama', $nama);
+        set_setting('ttd_pangkat', $pangkat);
+        set_setting('ttd_nip', $nip);
+
+        $this->logger->record('update_penandatangan', 'sistem', "Memperbarui penandatangan dokumen resmi: {$nama} (NIP. {$nip})");
+        $this->session->set_flashdata('success', 'Pengaturan penandatangan dokumen resmi berhasil disimpan dan langsung berlaku pada cetakan Master SSH, SBU, dan Laporan.');
+        redirect('sistem/penandatangan');
+    }
+
+    // =========================================================================
     // HELPER INTERNAL
     // =========================================================================
 

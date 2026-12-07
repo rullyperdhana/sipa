@@ -180,16 +180,27 @@
     <?php endif; ?>
 
     <!-- Tanda Tangan -->
+    <?php $ttd = function_exists('get_penandatangan') ? get_penandatangan() : ['kota'=>'Rantau','jabatan_1'=>'KEPALA BADAN KEUANGAN','jabatan_2'=>'DAN ASET DAERAH KABUPATEN TAPIN','nama'=>'HARVEY, S.E., M.M.','pangkat'=>'','nip'=>'19740512 199803 1 005']; ?>
     <div class="row ttd-box">
         <div class="col-7">
             <?= function_exists('render_doc_qr_block') ? render_doc_qr_block('Laporan Rekapitulasi SIPA', 'Rekapitulasi ' . strtoupper($jenis ?? 'RKBMD'), $tahun ?? date('Y'), $namaSkpd ?? 'Seluruh SKPD') : '' ?>
         </div>
         <div class="col-5 text-center">
-            <p class="mb-1">Rantau, <?= tanggal_id(date('Y-m-d')) ?></p>
-            <p class="mb-5"><strong>KEPALA BADAN KEUANGAN<br>DAN ASET DAERAH KABUPATEN TAPIN</strong></p>
+            <p class="mb-1"><?= e($ttd['kota']) ?>, <?= tanggal_id(date('Y-m-d')) ?></p>
+            <p class="mb-0"><strong><?= e($ttd['jabatan_1']) ?></strong></p>
+            <?php if (!empty($ttd['jabatan_2'])): ?>
+            <p class="mb-5"><strong><?= e($ttd['jabatan_2']) ?></strong></p>
+            <?php else: ?>
+            <div class="mb-5"></div>
+            <?php endif; ?>
             <br><br>
-            <p class="mb-0 text-decoration-underline fw-bold">HARVEY, S.E., M.M.</p>
-            <p class="mb-0">NIP. 19740512 199803 1 005</p>
+            <p class="mb-0 text-decoration-underline fw-bold"><?= e($ttd['nama']) ?></p>
+            <?php if (!empty($ttd['pangkat'])): ?>
+            <p class="mb-0"><?= e($ttd['pangkat']) ?></p>
+            <?php endif; ?>
+            <?php if (!empty($ttd['nip'])): ?>
+            <p class="mb-0">NIP. <?= e($ttd['nip']) ?></p>
+            <?php endif; ?>
         </div>
     </div>
 </div>

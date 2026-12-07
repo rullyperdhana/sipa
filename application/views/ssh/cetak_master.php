@@ -161,25 +161,61 @@
         <div class="d-flex align-items-center gap-2">
             <span class="badge bg-primary px-3 py-2 fs-6">
                 <i class="bi bi-printer me-1"></i> Cetak Katalog <?= e($tipe) ?> TA <?= (int)$filter['tahun'] ?>
+                <?php if (($totalJilid ?? 1) > 1 && $mode !== 'current_page'): ?>
+                    &bull; Jilid <?= (int)$jilid ?>/<?= (int)$totalJilid ?>
+                <?php endif; ?>
             </span>
             <span class="text-light small opacity-75">
-                Menampilkan <strong><?= number_format(count($list), 0, ',', '.') ?></strong> data 
-                (Total Filter: <strong><?= number_format($totalFiltered, 0, ',', '.') ?></strong>)
+                Menampilkan item <strong><?= number_format($startNumber, 0, ',', '.') ?>&ndash;<?= number_format($endNumber ?? ($startNumber + count($list) - 1), 0, ',', '.') ?></strong>
+                dari total <strong><?= number_format($totalFiltered, 0, ',', '.') ?></strong> data
             </span>
         </div>
 
-        <div class="d-flex align-items-center gap-2">
-            <!-- Pilihan Limit Data -->
-            <div class="btn-group btn-group-sm" role="group" aria-label="Batas Data Cetak">
-                <a href="<?= site_url("{$prefixUrl}/cetak_master?" . http_build_query(array_merge($filter, ['autoprint' => 0, 'limit' => 100]))) ?>" 
-                   class="btn <?= ($printLimit == 100 && $mode !== 'current_page') ? 'btn-light fw-bold text-dark' : 'btn-outline-light' ?>">100</a>
-                <a href="<?= site_url("{$prefixUrl}/cetak_master?" . http_build_query(array_merge($filter, ['autoprint' => 0, 'limit' => 250]))) ?>" 
-                   class="btn <?= ($printLimit == 250 && $mode !== 'current_page') ? 'btn-light fw-bold text-dark' : 'btn-outline-light' ?>">250</a>
-                <a href="<?= site_url("{$prefixUrl}/cetak_master?" . http_build_query(array_merge($filter, ['autoprint' => 0, 'limit' => 500]))) ?>" 
-                   class="btn <?= ($printLimit == 500 && $mode !== 'current_page') ? 'btn-light fw-bold text-dark' : 'btn-outline-light' ?>">500</a>
-                <a href="<?= site_url("{$prefixUrl}/cetak_master?" . http_build_query(array_merge($filter, ['autoprint' => 0, 'limit' => 1000]))) ?>" 
-                   class="btn <?= ($printLimit == 1000 && $mode !== 'current_page') ? 'btn-light fw-bold text-dark' : 'btn-outline-light' ?>">1.000</a>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <!-- Navigasi Per Jilid / Rentang -->
+            <?php if (($totalJilid ?? 1) > 1 && $mode !== 'current_page'): ?>
+            <div class="input-group input-group-sm" style="width: auto;">
+                <?php if ($jilid > 1): ?>
+                <a href="<?= site_url("{$prefixUrl}/cetak_master?" . http_build_query(array_merge($filter, ['autoprint' => 0, 'limit' => $printLimit, 'jilid' => $jilid - 1]))) ?>"
+                   class="btn btn-outline-warning" title="Jilid Sebelumnya"><i class="bi bi-chevron-left"></i></a>
+                <?php endif; ?>
+                <select class="form-select form-select-sm bg-dark text-light border-warning fw-semibold"
+                        onchange="if(this.value) window.location.href=this.value;"
+                        aria-label="Pilih Jilid Cetak">
+                    <?php for ($j = 1; $j <= $totalJilid; $j++):
+                        $jStart = (($j - 1) * $printLimit) + 1;
+                        $jEnd   = min($totalFiltered, $j * $printLimit);
+                        $jUrl   = site_url("{$prefixUrl}/cetak_master?" . http_build_query(array_merge($filter, ['autoprint' => 0, 'limit' => $printLimit, 'jilid' => $j])));
+                    ?>
+                    <option value="<?= $jUrl ?>" <?= ($j === (int)$jilid) ? 'selected' : '' ?>>
+                        Jilid <?= $j ?> (Item <?= number_format($jStart, 0, ',', '.') ?>&ndash;<?= number_format($jEnd, 0, ',', '.') ?>)
+                    </option>
+                    <?php endfor; ?>
+                </select>
+                <?php if ($jilid < $totalJilid): ?>
+                <a href="<?= site_url("{$prefixUrl}/cetak_master?" . http_build_query(array_merge($filter, ['autoprint' => 0, 'limit' => $printLimit, 'jilid' => $jilid + 1]))) ?>"
+                   class="btn btn-outline-warning" title="Jilid Berikutnya"><i class="bi bi-chevron-right"></i></a>
+                <?php endif; ?>
             </div>
+            <?php endif; ?>
+
+            <!-- Pilihan Kapasitas per Jilid -->
+            <div class="btn-group btn-group-sm" role="group" aria-label="Batas Data per Jilid">
+                <a href="<?= site_url("{$prefixUrl}/cetak_master?" . http_build_query(array_merge($filter, ['autoprint' => 0, 'limit' => 100, 'jilid' => 1]))) ?>" 
+                   class="btn <?= ($printLimit == 100 && $mode !== 'current_page') ? 'btn-light fw-bold text-dark' : 'btn-outline-light' ?>" title="100 item per jilid">100</a>
+                <a href="<?= site_url("{$prefixUrl}/cetak_master?" . http_build_query(array_merge($filter, ['autoprint' => 0, 'limit' => 250, 'jilid' => 1]))) ?>" 
+                   class="btn <?= ($printLimit == 250 && $mode !== 'current_page') ? 'btn-light fw-bold text-dark' : 'btn-outline-light' ?>" title="250 item per jilid">250</a>
+                <a href="<?= site_url("{$prefixUrl}/cetak_master?" . http_build_query(array_merge($filter, ['autoprint' => 0, 'limit' => 500, 'jilid' => 1]))) ?>" 
+                   class="btn <?= ($printLimit == 500 && $mode !== 'current_page') ? 'btn-light fw-bold text-dark' : 'btn-outline-light' ?>" title="500 item per jilid">500</a>
+                <a href="<?= site_url("{$prefixUrl}/cetak_master?" . http_build_query(array_merge($filter, ['autoprint' => 0, 'limit' => 1000, 'jilid' => 1]))) ?>" 
+                   class="btn <?= ($printLimit == 1000 && $mode !== 'current_page') ? 'btn-light fw-bold text-dark' : 'btn-outline-light' ?>" title="1.000 item per jilid">1.000</a>
+            </div>
+
+            <?php if (!empty($isAdmin)): ?>
+            <a href="<?= site_url('sistem/penandatangan') ?>" target="_blank" class="btn btn-outline-warning btn-sm" title="Ubah Nama, Jabatan & NIP Penandatangan">
+                <i class="bi bi-pen-fill me-1"></i> Penandatangan
+            </a>
+            <?php endif; ?>
 
             <!-- Tombol Cetak & Tutup -->
             <button type="button" class="btn btn-success btn-sm px-3 fw-bold shadow-sm" onclick="window.print()">
@@ -231,12 +267,13 @@
             <td class="fw-bold">Kata Kunci Pencarian</td>
             <td>:</td>
             <td><?= !empty($filter['q']) ? ('"' . e($filter['q']) . '"') : 'Semua Data (Tanpa Kata Kunci)' ?></td>
-            <td class="fw-bold">Jumlah Item Tercetak</td>
+            <td class="fw-bold">Rentang / Jilid Tercetak</td>
             <td>:</td>
             <td>
-                <strong><?= number_format(count($list), 0, ',', '.') ?> Item</strong>
-                <?php if ($totalFiltered > count($list)): ?>
-                    <span class="text-muted">(Dibatasi <?= number_format($printLimit, 0, ',', '.') ?> item untuk performa cetak)</span>
+                <strong>Item <?= number_format($startNumber, 0, ',', '.') ?>&ndash;<?= number_format($endNumber ?? ($startNumber + count($list) - 1), 0, ',', '.') ?></strong>
+                (<?= number_format(count($list), 0, ',', '.') ?> item)
+                <?php if (($totalJilid ?? 1) > 1 && $mode !== 'current_page'): ?>
+                    &mdash; <strong>Jilid <?= (int)$jilid ?> dari <?= (int)$totalJilid ?></strong>
                 <?php endif; ?>
             </td>
         </tr>
@@ -304,13 +341,23 @@
             </div>
             <?= function_exists('render_doc_qr_block') ? render_doc_qr_block('Katalog Master ' . ($tipe ?? 'SSH'), 'Daftar Master Data ' . ($tipe ?? 'SSH') . ' TA ' . (int)($filter['tahun'] ?? date('Y')), (int)($filter['tahun'] ?? date('Y')), 'BKAD Kabupaten Tapin', count($list ?? []) . ' Item Tercetak') : '' ?>
         </div>
+        <?php $ttdData = !empty($ttd) ? $ttd : (function_exists('get_penandatangan') ? get_penandatangan() : ['kota'=>'Rantau','jabatan_1'=>'KEPALA BADAN KEUANGAN','jabatan_2'=>'DAN ASET DAERAH KABUPATEN TAPIN','nama'=>'HARVEY, S.E., M.M.','pangkat'=>'','nip'=>'19740512 199803 1 005']); ?>
         <div class="col-5 text-center">
-            <p class="mb-1">Rantau, <?= tanggal_id(date('Y-m-d')) ?></p>
-            <p class="mb-0"><strong>KEPALA BADAN KEUANGAN</strong></p>
-            <p class="mb-4"><strong>DAN ASET DAERAH KABUPATEN TAPIN</strong></p>
+            <p class="mb-1"><?= e($ttdData['kota']) ?>, <?= tanggal_id(date('Y-m-d')) ?></p>
+            <p class="mb-0"><strong><?= e($ttdData['jabatan_1']) ?></strong></p>
+            <?php if (!empty($ttdData['jabatan_2'])): ?>
+            <p class="mb-4"><strong><?= e($ttdData['jabatan_2']) ?></strong></p>
+            <?php else: ?>
+            <div class="mb-4"></div>
+            <?php endif; ?>
             <div class="ttd-space"></div>
-            <p class="mb-0 text-decoration-underline fw-bold">HARVEY, S.E., M.M.</p>
-            <p class="mb-0">NIP. 19740512 199803 1 005</p>
+            <p class="mb-0 text-decoration-underline fw-bold"><?= e($ttdData['nama']) ?></p>
+            <?php if (!empty($ttdData['pangkat'])): ?>
+            <p class="mb-0"><?= e($ttdData['pangkat']) ?></p>
+            <?php endif; ?>
+            <?php if (!empty($ttdData['nip'])): ?>
+            <p class="mb-0">NIP. <?= e($ttdData['nip']) ?></p>
+            <?php endif; ?>
         </div>
     </div>
 
