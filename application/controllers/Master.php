@@ -335,6 +335,10 @@ class Master extends Admin_Controller
                 'idle_timeout_enabled'          => function_exists('get_setting') ? get_setting('idle_timeout_enabled', '1') : '1',
                 'idle_timeout_minutes'          => function_exists('get_setting') ? (int) get_setting('idle_timeout_minutes', '15') : 15,
                 'idle_warning_seconds'          => function_exists('get_setting') ? (int) get_setting('idle_warning_seconds', '60') : 60,
+                'turnstile_enabled'             => function_exists('get_setting') ? get_setting('turnstile_enabled', '0') : '0',
+                'turnstile_site_key'            => function_exists('get_setting') ? (string) get_setting('turnstile_site_key', '') : '',
+                'turnstile_has_secret'          => function_exists('get_setting') && trim((string) get_setting('turnstile_secret_key', '')) !== '',
+                'turnstile_theme'               => function_exists('get_setting') ? (string) get_setting('turnstile_theme', 'light') : 'light',
             ]
         ];
         $this->load->view('templates/header', $data);
@@ -430,8 +434,33 @@ class Master extends Admin_Controller
             set_setting('idle_timeout_minutes', (string)$idleMinutes);
             set_setting('idle_warning_seconds', (string)$idleWarningSec);
 
-            $this->logger->record('update', 'setting', "Update Pengaturan Sesi & Registrasi: Status Reg={$regEnabled}, Idle={$idleEnabled} ({$idleMinutes}m, warning {$idleWarningSec}s)");
-            $this->session->set_flashdata('success', 'Pengaturan sesi pengguna & pendaftaran mandiri berhasil diperbarui.');
+            // Pengaturan Cloudflare Turnstile (Login Anti-Bot)
+            $tsEnabled = $this->input->post('turnstile_enabled') ? '1' : '0';
+            $tsSiteKey = trim((string) $this->input->post('turnstile_site_key', TRUE));
+            $tsSecret  = trim((string) $this->input->post('turnstile_secret_key', FALSE));
+            $tsClear   = $this->input->post('clear_turnstile_secret') === '1';
+            $tsTheme   = trim((string) $this->input->post('turnstile_theme', TRUE));
+            if (!in_array($tsTheme, ['light', 'dark', 'auto'], TRUE)) {
+                $tsTheme = 'light';
+            }
+
+            set_setting('turnstile_enabled', $tsEnabled);
+            set_setting('turnstile_site_key', $tsSiteKey);
+            set_setting('turnstile_theme', $tsTheme);
+            if ($tsClear) {
+                set_setting('turnstile_secret_key', '');
+            } elseif ($tsSecret !== '') {
+                set_setting('turnstile_secret_key', $tsSecret);
+            }
+
+            $finalSecret = trim((string) get_setting('turnstile_secret_key', '', TRUE));
+            $this->logger->record('update', 'setting', "Update Pengaturan Sesi & Keamanan: Reg={$regEnabled}, Idle={$idleEnabled} ({$idleMinutes}m), Turnstile={$tsEnabled}");
+
+            if ($tsEnabled === '1' && ($tsSiteKey === '' || $finalSecret === '')) {
+                $this->session->set_flashdata('warning', 'Pengaturan disimpan, namun Cloudflare Turnstile belum aktif di halaman login karena Site Key atau Secret Key masih kosong.');
+            } else {
+                $this->session->set_flashdata('success', 'Pengaturan sesi pengguna, pendaftaran mandiri, & keamanan Cloudflare Turnstile berhasil diperbarui.');
+            }
         } elseif ($action === 'approve') {
             $id = (int) $this->input->post('id');
             $this->user_model->update($id, ['is_active' => 1]);

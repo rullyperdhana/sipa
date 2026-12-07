@@ -14,6 +14,10 @@
 <!-- Bootstrap 5.3 & Icons -->
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+<?php if (!empty($turnstile_enabled)): ?>
+<!-- Cloudflare Turnstile -->
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<?php endif; ?>
 
 <style>
 :root {
@@ -764,7 +768,24 @@ body::before {
                     <label for="tahun_anggaran">Tahun Anggaran Periode</label>
                 </div>
 
-                <!-- Input Captcha Keamanan jika gagal berulang -->
+                <!-- Cloudflare Turnstile Anti-Bot Widget -->
+                <?php if (!empty($turnstile_enabled) && !empty($turnstile_site_key)): ?>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-center">
+                        <div class="cf-turnstile"
+                             data-sitekey="<?= e($turnstile_site_key) ?>"
+                             data-theme="<?= e($turnstile_theme ?? 'light') ?>"
+                             data-language="id"
+                             data-callback="onTurnstileVerified"
+                             data-expired-callback="onTurnstileExpired"></div>
+                    </div>
+                    <div id="turnstileClientAlert" class="text-danger small text-center mt-1 d-none">
+                        <i class="bi bi-exclamation-circle me-1"></i>Silakan selesaikan verifikasi keamanan Cloudflare Turnstile terlebih dahulu.
+                    </div>
+                </div>
+                <?php endif; ?>
+
+                <!-- Input Captcha Keamanan jika gagal berulang (fallback bila Turnstile nonaktif) -->
                 <?php if (!empty($show_captcha)): ?>
                 <div class="form-floating position-relative mb-3">
                     <i class="bi bi-shield-check input-icon-lead text-warning"></i>
@@ -806,7 +827,7 @@ body::before {
             <div class="text-center mt-4 text-muted small pt-2 border-top" style="font-size: 11.5px;">
                 Badan Pengelolaan Keuangan dan Aset Daerah &bull; Kabupaten Tapin
                 <div class="mt-0.5 opacity-75">
-                    SIPA v<?= $this->config->item('app_version') ?? '2.11.1' ?> &copy; <?= date('Y') ?>
+                    SIPA v<?= $this->config->item('app_version') ?? '2.12.0' ?> &copy; <?= date('Y') ?>
                 </div>
             </div>
         </div>
@@ -900,15 +921,32 @@ document.addEventListener('DOMContentLoaded', function () {
     var btnText = document.getElementById('btnSubmitText');
 
     if (form && btn) {
-        form.addEventListener('submit', function() {
+        var turnstileEnabled = <?= !empty($turnstile_enabled) ? 'true' : 'false' ?>;
+        var tsAlert = document.getElementById('turnstileClientAlert');
+
+        window.onTurnstileVerified = function () {
+            if (tsAlert) tsAlert.classList.add('d-none');
+        };
+        window.onTurnstileExpired = function () {
+            if (tsAlert) tsAlert.classList.remove('d-none');
+        };
+
+        form.addEventListener('submit', function(e) {
             var user = document.getElementById('username');
             var pass = document.getElementById('password');
-            if (user && pass && user.value.trim() && pass.value) {
-                btn.disabled = true;
-                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span><span>Memverifikasi Akun...</span>';
-                // Lanjutkan submit form secara normal
-                setTimeout(function() { form.submit(); }, 50);
+            if (!user || !pass || !user.value.trim() || !pass.value) {
+                return;
             }
+            if (turnstileEnabled) {
+                var tsInput = form.querySelector('input[name="cf-turnstile-response"]');
+                if (!tsInput || !tsInput.value.trim()) {
+                    e.preventDefault();
+                    if (tsAlert) tsAlert.classList.remove('d-none');
+                    return;
+                }
+            }
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span><span>Memverifikasi Akun...</span>';
         });
     }
 

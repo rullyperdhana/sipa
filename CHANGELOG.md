@@ -3,6 +3,14 @@ Semua perubahan penting pada proyek **SIPA (Sistem Informasi Pengelolaan Aset) -
 
 Format changelog ini mengacu pada prinsip [Keep a Changelog](https://keepachangelog.com/id/1.0.0/) dan mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.12.0] - 2026-12-07
+
+### 🛡️ Ditambahkan (Security / Added)
+- **Integrasi Keamanan Anti-Bot Cloudflare Turnstile pada Halaman Login ([`application/libraries/Turnstile_service.php`](application/libraries/Turnstile_service.php), [`application/controllers/Login.php`](application/controllers/Login.php), [`application/views/auth/login.php`](application/views/auth/login.php), [`application/controllers/Master.php`](application/controllers/Master.php), [`application/views/master/user.php`](application/views/master/user.php)):**
+  - **Verifikasi Server-Side Resmi (`siteverify`):** Memvalidasi token `cf-turnstile-response` ke `https://challenges.cloudflare.com/turnstile/v0/siteverify` via PHP `cURL` dengan dukungan deteksi IP asli di balik proxy Cloudflare (`HTTP_CF_CONNECTING_IP`) dan pesan galat ramah bahasa Indonesia.
+  - **Widget Adaptif di Halaman Login:** Merender widget Cloudflare Turnstile berbahasa Indonesia dengan validasi pra-submit di sisi klien. Bila Turnstile nonaktif, captcha matematika fallback (setelah 3 kali gagal) tetap berfungsi otomatis.
+  - **Pengaturan Dinamis Tanpa Edit Kode (Anti Lockout):** Administrator dapat mengaktifkan/menonaktifkan Turnstile, mengisi **Site Key**, **Secret Key** (tersimpan tersembunyi di `ex_settings`), dan memilih tema widget (`Light`/`Auto`/`Dark`) melalui **Manajemen Pengguna → Pengaturan Sesi & Keamanan → Tab Cloudflare Turnstile**. Sistem otomatis menonaktifkan proteksi bila Site Key atau Secret Key belum lengkap agar admin tidak pernah terkunci.
+
 ## [2.11.1] - 2026-12-07
 
 ### 🛡️ Ditingkatkan Keamanannya (Security / Changed)

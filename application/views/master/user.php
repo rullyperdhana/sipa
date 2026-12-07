@@ -21,6 +21,11 @@
                     <i class="bi bi-clock-history me-1"></i>Auto-Logout: <?= (int)($reg_settings['idle_timeout_minutes'] ?? 15) ?> Menit
                 </span>
             <?php endif; ?>
+            <?php if (!empty($reg_settings['turnstile_enabled']) && $reg_settings['turnstile_enabled'] === '1' && !empty($reg_settings['turnstile_site_key']) && !empty($reg_settings['turnstile_has_secret'])): ?>
+                <span class="badge bg-warning-subtle text-dark border border-warning py-2 px-3 d-none d-xl-inline-block" title="Cloudflare Turnstile aktif melindungi halaman Login">
+                    <i class="bi bi-cloud-check-fill text-warning me-1"></i>Turnstile: Aktif
+                </span>
+            <?php endif; ?>
             <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalRegSettings">
                 <i class="bi bi-shield-lock-fill me-1"></i>Pengaturan Sesi & Keamanan
             </button>
@@ -354,6 +359,11 @@
                                 <i class="bi bi-person-plus-fill me-1"></i>Pendaftaran Mandiri
                             </button>
                         </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-semibold" id="tab-turnstile-btn" data-bs-toggle="tab" data-bs-target="#tab-turnstile-pane" type="button" role="tab">
+                                <i class="bi bi-cloud-check-fill me-1"></i>Cloudflare Turnstile
+                            </button>
+                        </li>
                     </ul>
 
                     <div class="tab-content" id="settingsTabContent">
@@ -447,6 +457,60 @@
                                     <option value="skpd" <?= ($reg_settings['registration_default_role'] === 'skpd') ? 'selected' : '' ?>>SKPD / Unit Kerja (skpd)</option>
                                 </select>
                                 <div class="form-text">Role yang otomatis disematkan pada pengguna saat berhasil mendaftar mandiri.</div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 3: Cloudflare Turnstile (Login Anti-Bot) -->
+                        <div class="tab-pane fade" id="tab-turnstile-pane" role="tabpanel">
+                            <div class="alert alert-info py-2 small d-flex align-items-center mb-3">
+                                <i class="bi bi-shield-check fs-5 me-2 flex-shrink-0"></i>
+                                <div>
+                                    <strong>Cloudflare Turnstile</strong> melindungi halaman Login dari bot dan serangan brute-force tanpa mengganggu pengguna dengan puzzle gambar.
+                                </div>
+                            </div>
+
+                            <div class="card p-3 mb-3 border">
+                                <div class="form-check form-switch mb-2">
+                                    <input class="form-check-input" type="checkbox" role="switch" name="turnstile_enabled" id="set_turnstile_enabled" value="1" <?= (!empty($reg_settings['turnstile_enabled']) && $reg_settings['turnstile_enabled'] === '1') ? 'checked' : '' ?>>
+                                    <label class="form-check-label fw-bold" for="set_turnstile_enabled">Aktifkan Cloudflare Turnstile pada Halaman Login</label>
+                                </div>
+                                <small class="text-muted">Widget hanya akan tampil dan memverifikasi login apabila switch aktif <strong>dan</strong> Site Key serta Secret Key sudah terisi (mencegah admin terkunci).</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Site Key (Public)</label>
+                                <input type="text" name="turnstile_site_key" class="form-control font-monospace" value="<?= e($reg_settings['turnstile_site_key'] ?? '') ?>" placeholder="0x4AAAAAAA...">
+                                <div class="form-text">Kunci publik yang ditampilkan di halaman login.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Secret Key (Private)</label>
+                                <input type="password" name="turnstile_secret_key" class="form-control font-monospace" placeholder="<?= !empty($reg_settings['turnstile_has_secret']) ? '•••••••••••••••• (Tersimpan — biarkan kosong jika tidak diubah)' : '0x4AAAAAAA...' ?>" autocomplete="new-password">
+                                <?php if (!empty($reg_settings['turnstile_has_secret'])): ?>
+                                <div class="form-check mt-1">
+                                    <input class="form-check-input" type="checkbox" name="clear_turnstile_secret" id="chk_clear_ts_secret" value="1">
+                                    <label class="form-check-label small text-danger" for="chk_clear_ts_secret">Hapus Secret Key yang tersimpan</label>
+                                </div>
+                                <?php endif; ?>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Tema Widget</label>
+                                <select name="turnstile_theme" class="form-select">
+                                    <?php $tsTheme = $reg_settings['turnstile_theme'] ?? 'light'; ?>
+                                    <option value="light" <?= $tsTheme === 'light' ? 'selected' : '' ?>>Light (Terang — Rekomendasi)</option>
+                                    <option value="auto" <?= $tsTheme === 'auto' ? 'selected' : '' ?>>Auto (Ikuti Browser)</option>
+                                    <option value="dark" <?= $tsTheme === 'dark' ? 'selected' : '' ?>>Dark (Gelap)</option>
+                                </select>
+                            </div>
+
+                            <div class="p-2.5 bg-light rounded border small text-muted">
+                                <strong>Cara Mendapatkan Key:</strong>
+                                <ol class="mb-0 ps-3 mt-1">
+                                    <li>Masuk ke <code>dash.cloudflare.com</code> → menu <strong>Turnstile</strong> → <strong>Add Widget</strong>.</li>
+                                    <li>Tambahkan hostname <code>sipa.bkadtapinkab.online</code> (dan <code>localhost</code> jika ingin uji lokal).</li>
+                                    <li>Pilih Widget Mode <strong>Managed</strong>, lalu salin <strong>Site Key</strong> &amp; <strong>Secret Key</strong> ke kolom di atas.</li>
+                                </ol>
                             </div>
                         </div>
                     </div>

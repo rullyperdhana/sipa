@@ -7,6 +7,7 @@ class Login extends MY_Controller
     {
         parent::__construct();
         $this->load->library('form_validation');
+        $this->load->library('turnstile_service');
         $this->load->helper('form');
     }
     
@@ -30,7 +31,8 @@ class Login extends MY_Controller
         }
 
         $fails = (int) $this->session->userdata('login_fails');
-        $showCaptcha = ($fails >= 3);
+        $turnstileEnabled = $this->turnstile_service->isEnabled();
+        $showCaptcha = (!$turnstileEnabled && $fails >= 3);
 
         if ($this->input->method() === 'post') {
             // Validasi server-side
@@ -44,7 +46,18 @@ class Login extends MY_Controller
             if ($this->form_validation->run() === FALSE) {
                 $this->session->set_flashdata('danger', validation_errors());
             } else {
-                // Verifikasi captcha jika muncul
+                // 1. Verifikasi Cloudflare Turnstile jika aktif
+                if ($turnstileEnabled) {
+                    $cfToken = (string) $this->input->post('cf-turnstile-response', FALSE);
+                    $tsCheck = $this->turnstile_service->verify($cfToken);
+                    if (empty($tsCheck['success'])) {
+                        $this->session->set_flashdata('danger', $tsCheck['message']);
+                        redirect('login');
+                        return;
+                    }
+                }
+
+                // 2. Verifikasi captcha matematika fallback jika Turnstile nonaktif
                 if ($showCaptcha) {
                     $userAns = (int) $this->input->post('captcha');
                     $correctAns = (int) $this->session->userdata('login_captcha_ans');
@@ -105,6 +118,9 @@ class Login extends MY_Controller
             'title'                => 'Login - SIPA Kabupaten Tapin',
             'show_captcha'         => $showCaptcha,
             'captcha_question'     => $captchaQuestion,
+            'turnstile_enabled'    => $turnstileEnabled,
+            'turnstile_site_key'   => $turnstileEnabled ? $this->turnstile_service->getSiteKey() : '',
+            'turnstile_theme'      => $turnstileEnabled ? $this->turnstile_service->getTheme() : 'light',
             'registration_enabled' => ($regEnabled === '1'),
             'available_years'      => $availableYears,
             'selected_year'        => $selectedYear,
