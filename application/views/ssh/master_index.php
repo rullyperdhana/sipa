@@ -62,11 +62,8 @@ $endItem = min($totalRows, $page * $perPage);
 
 <!-- Kop & Judul Khusus Cetak Langsung Web -->
 <div class="print-only-header d-none mb-3">
+    <?= function_exists('render_kop_surat') ? render_kop_surat() : '' ?>
     <div class="text-center">
-        <h5 class="fw-bold mb-0">PEMERINTAH KABUPATEN TAPIN</h5>
-        <h4 class="fw-bold mb-1">BADAN KEUANGAN DAN ASET DAERAH</h4>
-        <p class="small mb-0">Kawasan Rantau Baru, Jl. Datu Nuraya, Rantau, Kalimantan Selatan</p>
-        <div style="border-bottom: 2px solid #000; margin: 8px 0 12px 0;"></div>
         <h6 class="fw-bold text-uppercase mb-1">KATALOG RESMI <?= e($modTitle) ?> TA <?= (int)($filter['tahun'] ?? 2027) ?></h6>
         <div class="small text-muted mb-2">
             Kategori: <?= !empty($filter['kategori']) ? e($filter['kategori']) : 'Semua Kategori' ?> 

@@ -3,6 +3,13 @@ Semua perubahan penting pada proyek **SIPA (Sistem Informasi Pengelolaan Aset) -
 
 Format changelog ini mengacu pada prinsip [Keep a Changelog](https://keepachangelog.com/id/1.0.0/) dan mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.2] - 2026-12-08
+
+### 🚀 Ditambahkan (Added)
+- **Logo Kabupaten Tapin & Pengaturan Kop Surat Dinamis pada Cetakan Resmi ([`application/helpers/app_helper.php`](application/helpers/app_helper.php), [`application/controllers/Sistem.php`](application/controllers/Sistem.php), [`application/views/sistem/penandatangan.php`](application/views/sistem/penandatangan.php), [`application/views/ssh/cetak_master.php`](application/views/ssh/cetak_master.php), [`application/views/laporan/cetak_rekap.php`](application/views/laporan/cetak_rekap.php)):**
+  - Menyematkan logo Kabupaten Tapin (`assets/img/logo_tapin.png`) secara otomatis di sisi kiri kop surat cetakan **Master Data SSH**, **Master Data SBU**, dan **Laporan Rekapitulasi** dengan tata letak proporsional.
+  - Memperluas halaman **Administrasi → Pengaturan & Integrasi → Kop & Penandatangan** (`/sistem/penandatangan`) untuk mengunggah/mengganti logo kop surat kustom (PNG/JPG/WEBP maks. 2 MB), tombol reset ke logo default, toggle tampil/sembunyi logo, serta pengeditan teks kop surat (Instansi Baris 1 & 2, Alamat, Website/Email) lengkap dengan **live preview** dokumen cetak.
+
 ## [2.13.1] - 2026-12-08
 
 ### 🚀 Ditambahkan (Added)

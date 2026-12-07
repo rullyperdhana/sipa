@@ -352,7 +352,7 @@ $userRole = !empty($user->role) ? $user->role : '';
                     </li>
                     <li>
                         <a href="<?= site_url('sistem/penandatangan') ?>" class="nav-link <?= ($seg1 === 'sistem' && strpos($seg2, 'penandatangan') === 0) ? 'active' : '' ?>">
-                            <i class="bi bi-pen-fill text-warning"></i> <span>Penandatangan Dokumen</span>
+                            <i class="bi bi-pen-fill text-warning"></i> <span>Kop &amp; Penandatangan</span>
                         </a>
                     </li>
                 </ul>

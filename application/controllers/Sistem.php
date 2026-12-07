@@ -519,7 +519,7 @@ class Sistem extends Admin_Controller
     }
 
     // =========================================================================
-    // 4. PENGATURAN PENANDATANGAN DOKUMEN RESMI (SSH, SBU & LAPORAN)
+    // 4. PENGATURAN KOP SURAT, LOGO & PENANDATANGAN DOKUMEN RESMI
     // =========================================================================
 
     public function penandatangan()
@@ -529,10 +529,21 @@ class Sistem extends Admin_Controller
             'jabatan_2' => 'DAN ASET DAERAH KABUPATEN TAPIN',
             'nama' => 'HARVEY, S.E., M.M.', 'pangkat' => '', 'nip' => '19740512 199803 1 005'
         ];
+        $kop = function_exists('get_kop_surat') ? get_kop_surat() : [
+            'instansi_1' => 'PEMERINTAH KABUPATEN TAPIN',
+            'instansi_2' => 'BADAN KEUANGAN DAN ASET DAERAH',
+            'alamat'     => 'Kawasan Rantau Baru, Jl. Datu Nuraya, Rantau, Kabupaten Tapin, Kalimantan Selatan (71114)',
+            'kontak'     => 'Laman Resmi: https://sipa.bkadtapinkab.online  •  Pos-el: bkad@tapinkab.go.id',
+            'show_logo'  => TRUE,
+            'logo_rel'   => 'assets/img/logo_tapin.png',
+            'logo_url'   => base_url('assets/img/logo_tapin.png'),
+            'is_custom'  => FALSE
+        ];
 
         $data = [
-            'title' => 'Pengaturan Penandatangan Dokumen',
+            'title' => 'Pengaturan Kop Surat, Logo & Penandatangan',
             'ttd'   => $ttd,
+            'kop'   => $kop,
             'user'  => $this->currentUser ?? $this->auth->user()
         ];
 
@@ -547,6 +558,15 @@ class Sistem extends Admin_Controller
             show_error('Metode tidak diizinkan.', 405);
         }
 
+        // 1. Data Kop Surat
+        $kop1       = trim((string) $this->input->post('kop_instansi_1', TRUE));
+        $kop2       = trim((string) $this->input->post('kop_instansi_2', TRUE));
+        $kopAlamat  = trim((string) $this->input->post('kop_alamat', TRUE));
+        $kopKontak  = trim((string) $this->input->post('kop_kontak', TRUE));
+        $kopShow    = $this->input->post('kop_show_logo') ? '1' : '0';
+        $resetLogo  = $this->input->post('reset_kop_logo') === '1';
+
+        // 2. Data Penandatangan
         $kota     = trim((string) $this->input->post('ttd_kota', TRUE)) ?: 'Rantau';
         $jabatan1 = trim((string) $this->input->post('ttd_jabatan_1', TRUE));
         $jabatan2 = trim((string) $this->input->post('ttd_jabatan_2', TRUE));
@@ -560,6 +580,60 @@ class Sistem extends Admin_Controller
             return;
         }
 
+        // 3. Proses Upload / Reset Logo Kop Surat
+        $oldCustomLogo = trim((string) get_setting('kop_logo', ''));
+        if ($resetLogo) {
+            if ($oldCustomLogo !== '' && strpos($oldCustomLogo, 'uploads/kop/') === 0 && is_file(FCPATH . $oldCustomLogo)) {
+                @unlink(FCPATH . $oldCustomLogo);
+            }
+            set_setting('kop_logo', '');
+        } elseif (!empty($_FILES['kop_logo_file']['name'])) {
+            $kopDir = FCPATH . 'uploads' . DIRECTORY_SEPARATOR . 'kop';
+            if (!is_dir($kopDir)) {
+                @mkdir($kopDir, 0755, TRUE);
+            }
+            $ext = strtolower(pathinfo($_FILES['kop_logo_file']['name'], PATHINFO_EXTENSION));
+            $allowedExt = ['png', 'jpg', 'jpeg', 'webp'];
+            $maxSize = 2 * 1024 * 1024; // 2 MB
+
+            if (!in_array($ext, $allowedExt, TRUE)) {
+                $this->session->set_flashdata('danger', 'Format logo tidak didukung. Gunakan file PNG, JPG, atau WEBP.');
+                redirect('sistem/penandatangan');
+                return;
+            }
+            if ((int) ($_FILES['kop_logo_file']['size'] ?? 0) > $maxSize) {
+                $this->session->set_flashdata('danger', 'Ukuran file logo maksimal 2 MB.');
+                redirect('sistem/penandatangan');
+                return;
+            }
+            $imgInfo = @getimagesize($_FILES['kop_logo_file']['tmp_name']);
+            if ($imgInfo === FALSE) {
+                $this->session->set_flashdata('danger', 'File yang diunggah bukan gambar yang valid.');
+                redirect('sistem/penandatangan');
+                return;
+            }
+
+            $newFileName = 'logo_kop_' . date('Ymd_His') . '.' . $ext;
+            $destAbs = $kopDir . DIRECTORY_SEPARATOR . $newFileName;
+            if (!@move_uploaded_file($_FILES['kop_logo_file']['tmp_name'], $destAbs)) {
+                $this->session->set_flashdata('danger', 'Gagal menyimpan file logo ke uploads/kop/. Pastikan izin tulis folder uploads/ aktif.');
+                redirect('sistem/penandatangan');
+                return;
+            }
+
+            // Hapus logo kustom lama bila ada
+            if ($oldCustomLogo !== '' && strpos($oldCustomLogo, 'uploads/kop/') === 0 && is_file(FCPATH . $oldCustomLogo)) {
+                @unlink(FCPATH . $oldCustomLogo);
+            }
+            set_setting('kop_logo', 'uploads/kop/' . $newFileName);
+        }
+
+        set_setting('kop_instansi_1', $kop1 ?: 'PEMERINTAH KABUPATEN TAPIN');
+        set_setting('kop_instansi_2', $kop2 ?: 'BADAN KEUANGAN DAN ASET DAERAH');
+        set_setting('kop_alamat', $kopAlamat);
+        set_setting('kop_kontak', $kopKontak);
+        set_setting('kop_show_logo', $kopShow);
+
         set_setting('ttd_kota', $kota);
         set_setting('ttd_jabatan_1', $jabatan1);
         set_setting('ttd_jabatan_2', $jabatan2);
@@ -567,8 +641,8 @@ class Sistem extends Admin_Controller
         set_setting('ttd_pangkat', $pangkat);
         set_setting('ttd_nip', $nip);
 
-        $this->logger->record('update_penandatangan', 'sistem', "Memperbarui penandatangan dokumen resmi: {$nama} (NIP. {$nip})");
-        $this->session->set_flashdata('success', 'Pengaturan penandatangan dokumen resmi berhasil disimpan dan langsung berlaku pada cetakan Master SSH, SBU, dan Laporan.');
+        $this->logger->record('update_penandatangan', 'sistem', "Memperbarui Kop Surat & Penandatangan dokumen: {$nama} (NIP. {$nip})");
+        $this->session->set_flashdata('success', 'Pengaturan Kop Surat, Logo, dan Penandatangan berhasil disimpan dan langsung berlaku pada cetakan Master SSH, SBU, dan Laporan.');
         redirect('sistem/penandatangan');
     }
 

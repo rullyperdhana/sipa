@@ -31,12 +31,8 @@
     </div>
 
     <!-- Kop Surat -->
-    <div class="kop-header">
-        <h4>PEMERINTAH KABUPATEN TAPIN</h4>
-        <h3>BADAN KEUANGAN DAN ASET DAERAH</h3>
-        <p>Jl. Datu Nuraya Kawasan Rantau Baru, Rantau, Kabupaten Tapin, Kalimantan Selatan</p>
-        <p>Laman: <em>sipa.bkadtapinkab.online</em> &bull; Email: <em>bkad@tapinkab.go.id</em></p>
-    </div>
+    <!-- Kop Surat Resmi (Dinamis + Logo Instansi) -->
+    <?= function_exists('render_kop_surat') ? render_kop_surat() : '' ?>
 
     <!-- Judul Dokumen -->
     <div class="text-center mb-4">

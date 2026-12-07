@@ -436,3 +436,73 @@ if (!function_exists('get_penandatangan')) {
         ];
     }
 }
+
+/**
+ * Mengambil konfigurasi Kop Surat & Logo resmi SIPA dari ex_settings.
+ */
+if (!function_exists('get_kop_surat')) {
+    function get_kop_surat() {
+        $get = function ($key, $def) {
+            return function_exists('get_setting') ? (string) get_setting($key, $def) : $def;
+        };
+        $customLogo = trim($get('kop_logo', ''));
+        $logoRel    = 'assets/img/logo_tapin.png';
+        $isCustom   = false;
+        if ($customLogo !== '' && is_file(FCPATH . $customLogo)) {
+            $logoRel  = $customLogo;
+            $isCustom = true;
+        }
+        $logoVer = is_file(FCPATH . $logoRel) ? filemtime(FCPATH . $logoRel) : '1';
+        return [
+            'instansi_1' => $get('kop_instansi_1', 'PEMERINTAH KABUPATEN TAPIN'),
+            'instansi_2' => $get('kop_instansi_2', 'BADAN KEUANGAN DAN ASET DAERAH'),
+            'alamat'     => $get('kop_alamat', 'Kawasan Rantau Baru, Jl. Datu Nuraya, Rantau, Kabupaten Tapin, Kalimantan Selatan (71114)'),
+            'kontak'     => $get('kop_kontak', 'Laman Resmi: https://sipa.bkadtapinkab.online  •  Pos-el: bkad@tapinkab.go.id'),
+            'show_logo'  => $get('kop_show_logo', '1') === '1',
+            'logo_rel'   => $logoRel,
+            'logo_url'   => base_url($logoRel) . '?v=' . $logoVer,
+            'is_custom'  => $isCustom
+        ];
+    }
+}
+
+/**
+ * Merender Kop Surat resmi kedinasan lengkap dengan Logo Kabupaten Tapin / kustom di sebelah kiri.
+ */
+if (!function_exists('render_kop_surat')) {
+    function render_kop_surat() {
+        $kop = get_kop_surat();
+        $e = function ($s) {
+            return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+        };
+        $html  = '<div class="kop-header" style="margin-bottom:14px;">';
+        $html .= '<table style="width:100%;border-collapse:collapse;border:none;"><tr>';
+        if ($kop['show_logo']) {
+            $html .= '<td style="width:88px;vertical-align:middle;text-align:left;border:none;padding:0 8px 0 0;">';
+            $html .= '<img src="' . $e($kop['logo_url']) . '" alt="Logo Instansi" style="max-height:76px;max-width:80px;width:auto;height:auto;display:block;">';
+            $html .= '</td>';
+        }
+        $html .= '<td style="vertical-align:middle;text-align:center;border:none;padding:0;">';
+        if ($kop['instansi_1'] !== '') {
+            $html .= '<div style="font-size:13.5pt;font-weight:bold;letter-spacing:0.5px;line-height:1.25;">' . $e($kop['instansi_1']) . '</div>';
+        }
+        if ($kop['instansi_2'] !== '') {
+            $html .= '<div style="font-size:15.5pt;font-weight:bold;letter-spacing:0.5px;line-height:1.25;margin-top:2px;">' . $e($kop['instansi_2']) . '</div>';
+        }
+        if ($kop['alamat'] !== '') {
+            $html .= '<div style="font-size:9pt;line-height:1.35;margin-top:3px;">' . $e($kop['alamat']) . '</div>';
+        }
+        if ($kop['kontak'] !== '') {
+            $html .= '<div style="font-size:8.5pt;font-style:italic;line-height:1.35;">' . $e($kop['kontak']) . '</div>';
+        }
+        $html .= '</td>';
+        if ($kop['show_logo']) {
+            // Penyeimbang kanan agar teks kop tepat di tengah halaman
+            $html .= '<td style="width:88px;border:none;padding:0;"></td>';
+        }
+        $html .= '</tr></table>';
+        $html .= '<div style="border-bottom:3px double #000;margin-top:8px;"></div>';
+        $html .= '</div>';
+        return $html;
+    }
+}
