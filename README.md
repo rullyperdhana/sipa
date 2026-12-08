@@ -1,7 +1,7 @@
 # SIPA - Sistem Integrasi Perencanaan Aset
 ### Pemerintah Kabupaten Tapin &bull; BKAD
 
-[![Version](https://img.shields.io/badge/version-2.13.6-blue.svg)](https://github.com/rullyperdhana/sipa/blob/main/application/config/config.php)
+[![Version](https://img.shields.io/badge/version-2.13.7-blue.svg)](https://github.com/rullyperdhana/sipa/blob/main/application/config/config.php)
 [![PHP](https://img.shields.io/badge/PHP-8.1%20%7C%208.2%20%7C%208.3%20%7C%208.4-777BB4.svg?logo=php&logoColor=white)](https://www.php.net/)
 [![Framework](https://img.shields.io/badge/Framework-CodeIgniter%203-EF4444.svg?logo=codeigniter&logoColor=white)](https://codeigniter.com/)
 [![Database](https://img.shields.io/badge/Database-MySQL%208.0%20%7C%20MariaDB-4479A1.svg?logo=mysql&logoColor=white)](https://www.mysql.com/)
@@ -537,6 +537,7 @@ Aplikasi menyediakan endpoint JSON terproteksi sesi untuk integrasi Select2 dan 
 
 Lihat rincian lengkap riwayat pembaruan sistem di file [CHANGELOG.md](CHANGELOG.md).
 
+- **v2.13.7 (2026-12-08):** Sinkronisasi Penuh Edit Pengguna, Role & Hirarki Hak Akses Menu (`User_model.php`, `Master.php`, `user.php`, `header.php`) - Perbaikan preset *Verifikator* agar menyertakan `ssh`/`sbu` (cegah 403), sinkronisasi role `penetap` pada sidebar RKBMD, penonaktifan otomatis checkbox yang tidak sesuai role, normalisasi permission server-side, serta tampilan otomatis hak akses default role bagi user dengan `menu_permissions = NULL`.
 - **v2.13.6 (2026-12-08):** Fitur Restore Database MySQL Murni PHP Tanpa Shell (`/sistem/backup_db`) - Mendukung restore 1-klik dari arsip backup server maupun upload file `.sql`/`.sql.gz`, dilengkapi streaming parser SQL, auto *Safety Backup* (`db_pre_restore_...`), serta konfirmasi ganda (`RESTORE` + Password Admin).
 - **v2.13.5 (2026-12-08):** Penyesuaian Format Upload Pendukung SSH & SBU - Menambahkan dukungan gambar `.webp` (termasuk MIME `image/webp` di `mimes.php`), menghapus `.docx/.doc/.xlsx/.xls` dari bukti survei (kini khusus `PDF, JPG, JPEG, PNG, WEBP`), serta mengunci validasi backend Surat Usulan Resmi khusus `.pdf`.
 - **v2.13.4 (2026-12-08):** Penyesuaian Nama Resmi Aplikasi menjadi **SIPA — Sistem Integrasi Perencanaan Aset** secara konsisten di seluruh konfigurasi, halaman autentikasi, cetakan dokumen, notifikasi WhatsApp/Telegram, verifikasi QR dokumen, dan dokumentasi sistem.

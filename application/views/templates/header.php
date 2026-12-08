@@ -56,7 +56,7 @@ $userRole = !empty($user->role) ? $user->role : '';
     $seg2 = (string) $this->uri->segment(2);
 
     $hasRkbmd = can_access('rkbmd_pengadaan') || can_access('rkbmd_pemeliharaan') || can_access('rkbmd_pemanfaatan') || can_access('rkbmd_pemindahtanganan') || can_access('rkbmd_penghapusan');
-    $canRkbmdInput = $hasRkbmd && in_array($userRole, ['admin', 'skpd', 'operator_skpd', 'pimpinan']);
+    $canRkbmdInput = $hasRkbmd && in_array($userRole, ['admin', 'skpd', 'operator_skpd', 'pimpinan', 'penetap']);
     $canVerifRkbmd = can_access('verifikasi_rkbmd') && in_array($userRole, ['admin', 'verifikator']);
 
     $isRkbmdActive   = in_array($seg1, ['rkbmd', 'verifikasi']);

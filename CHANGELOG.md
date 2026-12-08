@@ -3,6 +3,15 @@ Semua perubahan penting pada proyek **SIPA (Sistem Integrasi Perencanaan Aset) -
 
 Format changelog ini mengacu pada prinsip [Keep a Changelog](https://keepachangelog.com/id/1.0.0/) dan mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.7] - 2026-12-08
+
+### 🔧 Diperbaiki & Disinkronkan (Fixed)
+- **Sinkronisasi Penuh Fungsi Edit Pengguna, Role & Hirarki Pengelompokan Hak Akses Menu ([`application/models/User_model.php`](application/models/User_model.php), [`application/controllers/Master.php`](application/controllers/Master.php), [`application/views/master/user.php`](application/views/master/user.php), [`application/views/templates/header.php`](application/views/templates/header.php)):**
+  - **Perbaikan Preset Verifikator BKAD:** Menambahkan `ssh` & `sbu` pada preset *Verifikator* serta normalisasi otomatis di sisi klien & server (`normalizePermissionsForRole`) apabila `verifikasi_standar`, `penetapan_standar`, atau `jadwal_standar` dipilih agar submenu SSH/SBU tidak hilang atau terkena error 403.
+  - **Sinkronisasi Role `penetap` di Sidebar RKBMD:** Menambahkan role `penetap` pada daftar akses modul RKBMD di `header.php` agar sesuai dengan default role di `Auth.php` dan preset *Penetap & Pimpinan*.
+  - **Kompatibilitas Checklist Otomatis per Role:** Saat memilih/mengubah Role di modal Tambah/Edit Pengguna, checkbox modul yang tidak berlaku untuk role tersebut otomatis dinonaktifkan (*disabled*) dengan tooltip penjelasan, dan hanya modul yang valid yang disimpan ke database.
+  - **Tampilan Default Role Saat Edit Pengguna (`menu_permissions = NULL`):** User yang belum memiliki custom permission kini otomatis menampilkan checklist hak akses bawaan role-nya (disertai banner info *Hak Akses Bawaan Role*), bukan lagi tampil kosong `0 / N`.
+
 ## [2.13.6] - 2026-12-08
 
 ### 🚀 Ditambahkan (Added)

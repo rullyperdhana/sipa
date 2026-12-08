@@ -260,7 +260,10 @@
                             </div>
                             <div class="card-body p-3">
                                 <div id="adminNotice" class="alert alert-info py-2 px-3 small d-none mb-3">
-                                    <i class="bi bi-info-circle-fill me-1"></i>User dengan Role <strong>Admin</strong> memiliki akses sistem penuh tanpa pembatasan, namun centang di bawah tetap dapat disesuaikan.
+                                    <i class="bi bi-info-circle-fill me-1"></i>User dengan Role <strong>Admin</strong> memiliki akses sistem penuh tanpa pembatasan.
+                                </div>
+                                <div id="defaultRoleNotice" class="alert alert-warning py-2 px-3 small d-none mb-3">
+                                    <i class="bi bi-shield-check me-1"></i>Pengguna ini saat ini menggunakan <strong>Hak Akses Bawaan Role</strong>. Checklist di bawah menampilkan hak akses aktif bawaannya; Anda dapat menyesuaikannya lalu klik Simpan.
                                 </div>
 
                                 <div class="row g-3">
@@ -525,33 +528,87 @@
 </div>
 
 <script>
+const ROLE_PERM_MAP = <?= json_encode($rolePermissionMap ?? [], JSON_UNESCAPED_SLASHES) ?>;
+
 function checkRoleNotice() {
-    if ($('#u_role').val() === 'admin') {
+    const role = $('#u_role').val() || 'skpd';
+    if (role === 'admin') {
         $('#adminNotice').removeClass('d-none');
     } else {
         $('#adminNotice').addClass('d-none');
     }
 }
 
-// Sinkronisasi status Parent Checkbox & Badge Counter berdasarkan anak-anaknya
+// Terapkan kompatibilitas checklist terhadap role yang dipilih
+function applyRoleCompatibility(role, autoFillDefault) {
+    const allowed = ROLE_PERM_MAP[role] || [];
+    const isAdmin = (role === 'admin');
+
+    $('.perm-checkbox').each(function() {
+        const key = $(this).val();
+        const isAllowed = isAdmin || allowed.includes(key);
+        const wrapper = $(this).closest('.form-check');
+
+        if (!isAllowed) {
+            $(this).prop('checked', false).prop('disabled', true);
+            wrapper.addClass('opacity-50').attr('title', 'Hak akses ini tidak berlaku untuk role ' + role);
+        } else {
+            $(this).prop('disabled', false);
+            wrapper.removeClass('opacity-50').removeAttr('title');
+            if (autoFillDefault) {
+                $(this).prop('checked', true);
+            }
+        }
+    });
+
+    // Nonaktifkan parent group jika seluruh anaknya disabled
+    $('.group-parent-cb').each(function() {
+        const groupKey = $(this).data('group');
+        const enabledChildren = $('.child-of-' + groupKey + ':not(:disabled)').length;
+        $(this).prop('disabled', enabledChildren === 0);
+    });
+
+    checkRoleNotice();
+    updateAllGroups();
+}
+
+// Pastikan jika verifikasi_standar / penetapan_standar / jadwal_standar dicentang, minimal ssh & sbu ikut tercentang
+function syncStandarParentDependency() {
+    const needsStandar = $('#perm_verifikasi_standar').is(':checked')
+        || $('#perm_penetapan_standar').is(':checked')
+        || $('#perm_jadwal_standar').is(':checked');
+    if (needsStandar && !$('#perm_ssh').is(':checked') && !$('#perm_sbu').is(':checked')) {
+        if (!$('#perm_ssh').is(':disabled')) $('#perm_ssh').prop('checked', true);
+        if (!$('#perm_sbu').is(':disabled')) $('#perm_sbu').prop('checked', true);
+        updateGroupState('standar_harga');
+    }
+}
+
+// Sinkronisasi status Parent Checkbox & Badge Counter berdasarkan anak-anaknya yang aktif (enabled)
 function updateGroupState(groupKey) {
-    const children = $('.child-of-' + groupKey);
+    const children = $('.child-of-' + groupKey + ':not(:disabled)');
     const total = children.length;
     const checked = children.filter(':checked').length;
     const parent = $('#group_cb_' + groupKey);
     const badge = $('#badge_count_' + groupKey);
 
+    if (total === 0) {
+        badge.text('N/A').removeClass('bg-primary text-white border-primary bg-warning-subtle text-dark border-warning').addClass('bg-light text-muted');
+        parent.prop('checked', false).prop('indeterminate', false);
+        return;
+    }
+
     badge.text(checked + ' / ' + total);
 
     if (checked === total && total > 0) {
         parent.prop('checked', true).prop('indeterminate', false);
-        badge.removeClass('bg-white text-secondary bg-warning-subtle text-dark border-warning').addClass('bg-primary text-white border-primary');
+        badge.removeClass('bg-white text-secondary bg-warning-subtle text-dark border-warning bg-light text-muted').addClass('bg-primary text-white border-primary');
     } else if (checked === 0) {
         parent.prop('checked', false).prop('indeterminate', false);
-        badge.removeClass('bg-primary text-white border-primary bg-warning-subtle text-dark border-warning').addClass('bg-white text-secondary');
+        badge.removeClass('bg-primary text-white border-primary bg-warning-subtle text-dark border-warning bg-light text-muted').addClass('bg-white text-secondary');
     } else {
         parent.prop('checked', false).prop('indeterminate', true);
-        badge.removeClass('bg-primary text-white border-primary bg-white text-secondary').addClass('bg-warning-subtle text-dark border-warning');
+        badge.removeClass('bg-primary text-white border-primary bg-white text-secondary bg-light text-muted').addClass('bg-warning-subtle text-dark border-warning');
     }
 }
 
@@ -564,7 +621,7 @@ function updateAllGroups() {
 }
 
 function clearAllPermissions() {
-    $('.perm-checkbox').prop('checked', false);
+    $('.perm-checkbox:not(:disabled)').prop('checked', false);
     $('#selectGroupTemplate').val('');
     updateAllGroups();
 }
@@ -572,8 +629,12 @@ function clearAllPermissions() {
 function setPresetPermissions(list) {
     $('.perm-checkbox').prop('checked', false);
     list.forEach(function(key) {
-        $('#perm_' + key).prop('checked', true);
+        const cb = $('#perm_' + key);
+        if (cb.length && !cb.is(':disabled')) {
+            cb.prop('checked', true);
+        }
     });
+    syncStandarParentDependency();
     updateAllGroups();
 }
 
@@ -581,13 +642,14 @@ function openAddModal(){
     $('#modal-title-user').html('<i class="bi bi-person-plus-fill me-2"></i>Tambah Pengguna');
     $('#user_id').val('');
     $('#u_username,#u_password,#u_nama,#u_nip,#u_email,#u_nowa,#u_jabatan').val('');
-    $('#u_role').val('skpd');
+    $('#u_role').val('operator_skpd');
     $('#u_skpd').val('');
     $('#u_active').val('1');
     $('#pw-hint').show();
     $('#u_password').prop('required', true);
-    clearAllPermissions();
-    checkRoleNotice();
+    $('#defaultRoleNotice').addClass('d-none');
+    $('#selectGroupTemplate').val('');
+    applyRoleCompatibility('operator_skpd', true);
 }
 
 window.addEventListener('load', function() {
@@ -599,29 +661,40 @@ window.addEventListener('load', function() {
         });
     }
 
-    $('#u_role').on('change', checkRoleNotice);
+    // Saat Role diubah -> otomatis sesuaikan kompatibilitas & isi default hak akses role tersebut
+    $('#u_role').on('change', function() {
+        const role = $(this).val();
+        $('#selectGroupTemplate').val('');
+        $('#defaultRoleNotice').addClass('d-none');
+        applyRoleCompatibility(role, true);
+    });
 
-    // 1. Parent Checkbox di-klik -> Centang / Hapus semua anak dalam grup
+    // 1. Parent Checkbox di-klik -> Centang / Hapus semua anak yang aktif dalam grup
     $(document).on('change', '.group-parent-cb', function() {
         const groupKey = $(this).data('group');
         const isChecked = $(this).is(':checked');
-        $('.child-of-' + groupKey).prop('checked', isChecked);
+        $('.child-of-' + groupKey + ':not(:disabled)').prop('checked', isChecked);
+        syncStandarParentDependency();
         updateGroupState(groupKey);
         $('#selectGroupTemplate').val(''); // Custom
+        $('#defaultRoleNotice').addClass('d-none');
     });
 
-    // 2. Child Checkbox di-klik -> Perbarui status Parent (checked, unchecked, indeterminate)
+    // 2. Child Checkbox di-klik -> Perbarui status Parent & dependensi standar harga
     $(document).on('change', '.perm-checkbox', function() {
         const groupKey = $(this).data('group');
+        syncStandarParentDependency();
         if (groupKey) {
             updateGroupState(groupKey);
         }
         $('#selectGroupTemplate').val(''); // Custom
+        $('#defaultRoleNotice').addClass('d-none');
     });
 
     // 3. Dropdown Template Grup Hak Akses
     $('#selectGroupTemplate').on('change', function() {
         const val = $(this).val();
+        $('#defaultRoleNotice').addClass('d-none');
         if (val === 'user_a') {
             // Preset User A: SSH + SBU + Laporan
             setPresetPermissions(['ssh', 'sbu', 'laporan']);
@@ -636,8 +709,10 @@ window.addEventListener('load', function() {
                 'laporan'
             ]);
         } else if (val === 'verifikator') {
-            // Preset Verifikator BKAD
+            // Preset Verifikator BKAD (wajib menyertakan ssh & sbu agar submenu verifikasi & jadwal muncul)
             setPresetPermissions([
+                'ssh',
+                'sbu',
                 'verifikasi_rkbmd',
                 'verifikasi_standar',
                 'jadwal_standar',
@@ -657,7 +732,7 @@ window.addEventListener('load', function() {
                 'laporan'
             ]);
         } else if (val === 'all') {
-            $('.perm-checkbox').prop('checked', true);
+            $('.perm-checkbox:not(:disabled)').prop('checked', true);
             updateAllGroups();
         } else if (val === 'clear') {
             clearAllPermissions();
@@ -667,14 +742,16 @@ window.addEventListener('load', function() {
 
     // Tombol Pilih Semua & Bersihkan
     $('#btnPresetAll').on('click', function() {
-        $('.perm-checkbox').prop('checked', true);
+        $('.perm-checkbox:not(:disabled)').prop('checked', true);
         $('#selectGroupTemplate').val('all');
+        $('#defaultRoleNotice').addClass('d-none');
         updateAllGroups();
     });
 
     $('#btnPresetClear').on('click', function() {
         clearAllPermissions();
         $('#selectGroupTemplate').val('clear');
+        $('#defaultRoleNotice').addClass('d-none');
     });
 
     // Tombol Edit User
@@ -693,25 +770,44 @@ window.addEventListener('load', function() {
         $('#u_active').val(d.active);
         $('#u_password').val('').prop('required', false);
         $('#pw-hint').hide();
+        $('#selectGroupTemplate').val('');
 
-        // Populate Permissions
-        clearAllPermissions();
-        const rawPerms = $(this).attr('data-permissions') || '';
-        if (rawPerms && rawPerms !== 'null') {
+        // Terapkan kompatibilitas role terlebih dahulu
+        const rawPerms = ($(this).attr('data-permissions') || '').trim();
+        let hasCustomPerms = false;
+
+        if (rawPerms && rawPerms !== 'null' && rawPerms !== '[]') {
             try {
                 const permsArr = JSON.parse(rawPerms);
-                if (Array.isArray(permsArr)) {
+                if (Array.isArray(permsArr) && permsArr.length > 0) {
+                    hasCustomPerms = true;
+                    applyRoleCompatibility(d.role, false);
+                    $('.perm-checkbox').prop('checked', false);
                     permsArr.forEach(function(permKey) {
-                        $('#perm_' + permKey).prop('checked', true);
+                        const cb = $('#perm_' + permKey);
+                        if (cb.length && !cb.is(':disabled')) {
+                            cb.prop('checked', true);
+                        }
                     });
+                    syncStandarParentDependency();
+                    updateAllGroups();
+                    $('#defaultRoleNotice').addClass('d-none');
                 }
             } catch (e) {
                 console.error('Error parsing permissions:', e);
             }
         }
 
-        updateAllGroups();
-        checkRoleNotice();
+        // Jika masih NULL (belum custom), tampilkan hak akses default role agar jelas bagi Admin
+        if (!hasCustomPerms) {
+            applyRoleCompatibility(d.role, true);
+            if (d.role !== 'admin') {
+                $('#defaultRoleNotice').removeClass('d-none');
+            } else {
+                $('#defaultRoleNotice').addClass('d-none');
+            }
+        }
+
         new bootstrap.Modal(document.getElementById('modalUser')).show();
     });
 

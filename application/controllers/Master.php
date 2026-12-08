@@ -328,6 +328,7 @@ class Master extends Admin_Controller
             'list'                 => $this->user_model->getAll(),
             'skpd'                 => $this->master_model->getAllSkpd(),
             'availablePermissions' => User_model::getAvailablePermissions(),
+            'rolePermissionMap'    => User_model::getRolePermissionMap(),
             'reg_settings'         => [
                 'registration_enabled'          => function_exists('get_setting') ? get_setting('registration_enabled', '1') : '1',
                 'registration_require_approval' => function_exists('get_setting') ? get_setting('registration_require_approval', '1') : '1',
@@ -363,8 +364,10 @@ class Master extends Admin_Controller
                 return;
             }
 
+            $role = $this->input->post('role', TRUE);
             $permissions = $this->input->post('permissions');
-            $menuPermissionsJson = (is_array($permissions) && !empty($permissions)) ? json_encode(array_values($permissions)) : NULL;
+            $normalizedPerms = User_model::normalizePermissionsForRole($role, $permissions);
+            $menuPermissionsJson = ($normalizedPerms !== NULL) ? json_encode($normalizedPerms) : NULL;
 
             $data = [
                 'username'         => $this->input->post('username', TRUE),
@@ -373,7 +376,7 @@ class Master extends Admin_Controller
                 'email'            => $this->input->post('email', TRUE),
                 'no_wa'            => $this->input->post('no_wa', TRUE),
                 'jabatan'          => $this->input->post('jabatan', TRUE),
-                'role'             => $this->input->post('role', TRUE),
+                'role'             => $role,
                 'skpd_id'          => (int) $this->input->post('skpd_id') ?: NULL,
                 'is_active'        => (int) $this->input->post('is_active'),
                 'menu_permissions' => $menuPermissionsJson
@@ -390,7 +393,8 @@ class Master extends Admin_Controller
 
             // Jika user yang diedit adalah akun yang sedang login, update sesi langsung
             if ($id === (int) $this->currentUser->id) {
-                $this->session->set_userdata('menu_permissions', (is_array($permissions) && !empty($permissions)) ? array_values($permissions) : NULL);
+                $this->session->set_userdata('role', $role);
+                $this->session->set_userdata('menu_permissions', $normalizedPerms);
             }
 
             $this->logger->record($id ? 'update' : 'create', 'user', $data['username']);

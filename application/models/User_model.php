@@ -85,6 +85,84 @@ class User_model extends CI_Model
         ];
     }
 
+    /**
+     * Sumber kebenaran tunggal: daftar hak akses menu yang berlaku & default untuk setiap role.
+     */
+    public static function getRoleAllowedPermissions($role)
+    {
+        $role = strtolower(trim((string) $role));
+        if ($role === 'admin') {
+            return [
+                'rkbmd_pengadaan', 'rkbmd_pemeliharaan', 'rkbmd_pemanfaatan',
+                'rkbmd_pemindahtanganan', 'rkbmd_penghapusan',
+                'ssh', 'sbu', 'laporan',
+                'verifikasi_rkbmd', 'verifikasi_standar', 'penetapan_standar', 'jadwal_standar'
+            ];
+        }
+        if (in_array($role, ['skpd', 'operator_skpd'], TRUE)) {
+            return [
+                'rkbmd_pengadaan', 'rkbmd_pemeliharaan', 'rkbmd_pemanfaatan',
+                'rkbmd_pemindahtanganan', 'rkbmd_penghapusan',
+                'ssh', 'sbu', 'laporan'
+            ];
+        }
+        if ($role === 'verifikator') {
+            return [
+                'ssh', 'sbu', 'laporan',
+                'verifikasi_rkbmd', 'verifikasi_standar', 'jadwal_standar'
+            ];
+        }
+        if (in_array($role, ['penetap', 'pimpinan'], TRUE)) {
+            return [
+                'rkbmd_pengadaan', 'rkbmd_pemeliharaan', 'rkbmd_pemanfaatan',
+                'rkbmd_pemindahtanganan', 'rkbmd_penghapusan',
+                'ssh', 'sbu', 'penetapan_standar', 'laporan'
+            ];
+        }
+        return [];
+    }
+
+    /**
+     * Peta lengkap seluruh role -> daftar hak akses kompatibel (untuk sinkronisasi UI JS).
+     */
+    public static function getRolePermissionMap()
+    {
+        $roles = ['admin', 'skpd', 'operator_skpd', 'verifikator', 'penetap', 'pimpinan'];
+        $map = [];
+        foreach ($roles as $r) {
+            $map[$r] = self::getRoleAllowedPermissions($r);
+        }
+        return $map;
+    }
+
+    /**
+     * Normalisasi daftar permission yang dikirim form sesuai role:
+     * 1. Saring hanya permission yang kompatibel dengan role.
+     * 2. Jika verifikasi_standar / penetapan_standar / jadwal_standar dipilih namun ssh & sbu
+     *    keduanya tidak dicentang, otomatis sertakan ssh & sbu agar menu tidak hilang / 403.
+     */
+    public static function normalizePermissionsForRole($role, $permissions)
+    {
+        $role = strtolower(trim((string) $role));
+        if ($role === 'admin') {
+            return NULL; // Admin selalu akses penuh
+        }
+        if (!is_array($permissions) || empty($permissions)) {
+            return NULL; // Gunakan default role
+        }
+
+        $allowed = self::getRoleAllowedPermissions($role);
+        $clean = array_values(array_unique(array_intersect($permissions, $allowed)));
+
+        $needsStandarParent = array_intersect($clean, ['verifikasi_standar', 'penetapan_standar', 'jadwal_standar']);
+        if (!empty($needsStandarParent) && !in_array('ssh', $clean, TRUE) && !in_array('sbu', $clean, TRUE)) {
+            if (in_array('ssh', $allowed, TRUE)) $clean[] = 'ssh';
+            if (in_array('sbu', $allowed, TRUE)) $clean[] = 'sbu';
+        }
+
+        return !empty($clean) ? array_values(array_unique($clean)) : NULL;
+    }
+
     public function getAll($filter = [])
     {
         $this->db->select('u.*, s.nama_skpd, s.kode_skpd');
