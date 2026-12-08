@@ -92,8 +92,8 @@ $config['rewrite_short_tags'] = FALSE;
 $config['proxy_ips'] = '';
 
 // ===== Konfigurasi Aplikasi SIPA =====
-$config['app_name'] = 'SIPA - Sistem Informasi Pengelolaan Aset';
-$config['app_version'] = '2.13.3';
+$config['app_name'] = 'SIPA - Sistem Integrasi Perencanaan Aset';
+$config['app_version'] = '2.13.4';
 $config['app_owner'] = 'Pemerintah Kabupaten Tapin';
 $config['app_unit'] = 'Badan Keuangan dan Aset Daerah (BKAD)';
 $config['app_provinsi'] = 'Kalimantan Selatan';

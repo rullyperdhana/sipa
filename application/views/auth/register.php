@@ -167,7 +167,7 @@ body {
             <div class="banner-logo"><i class="bi bi-building-fill-check"></i></div>
             <h1 class="banner-title">SIPA</h1>
             <p class="banner-subtitle">
-                Sistem Informasi Pengelolaan Aset<br>
+                Sistem Integrasi Perencanaan Aset<br>
                 <strong>Pemerintah Kabupaten Tapin</strong>
             </p>
             <ul class="feature-list">

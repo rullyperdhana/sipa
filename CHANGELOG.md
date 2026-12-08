@@ -1,7 +1,13 @@
 # Changelog
-Semua perubahan penting pada proyek **SIPA (Sistem Informasi Pengelolaan Aset) - Kabupaten Tapin** didokumentasikan dalam file ini.
+Semua perubahan penting pada proyek **SIPA (Sistem Integrasi Perencanaan Aset) - Kabupaten Tapin** didokumentasikan dalam file ini.
 
 Format changelog ini mengacu pada prinsip [Keep a Changelog](https://keepachangelog.com/id/1.0.0/) dan mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [2.13.4] - 2026-12-08
+
+### ✨ Diubah (Changed)
+- **Penyesuaian Nama Resmi Aplikasi Menjadi `SIPA — Sistem Integrasi Perencanaan Aset`:**
+  - Memperbarui kepanjangan resmi aplikasi secara konsisten pada [`application/config/config.php`](application/config/config.php), halaman autentikasi (`login.php`, `register.php`, `reset_password.php`), cetakan katalog resmi (`cetak_master.php`), halaman verifikasi QR dokumen (`dokumen_publik.php`), template pesan notifikasi (`Whatsapp.php` & `Telegram_service.php`), serta dokumentasi (`README.md` & `CHANGELOG.md`).
 
 ## [2.13.3] - 2026-12-08
 

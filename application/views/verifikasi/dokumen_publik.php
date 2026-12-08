@@ -34,7 +34,7 @@ body {
         <h4 class="fw-bold mt-2 mb-1">
             <?= !empty($valid) ? 'DOKUMEN ASLI &amp; TERVERIFIKASI' : 'DOKUMEN TIDAK VALID' ?>
         </h4>
-        <div class="small opacity-75">Sistem Informasi Pengelolaan Aset (SIPA) &bull; BKAD Kabupaten Tapin</div>
+        <div class="small opacity-75">Sistem Integrasi Perencanaan Aset (SIPA) &bull; BKAD Kabupaten Tapin</div>
     </div>
 
     <div class="p-4">

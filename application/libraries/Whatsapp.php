@@ -80,7 +80,7 @@ class Whatsapp
         $tahun        = !empty($data['tahun']) ? $data['tahun'] : date('Y');
 
         $header  = "🏛️ *SIPA - PEMERINTAH KABUPATEN TAPIN*\n";
-        $header .= "_(Sistem Informasi Pengelolaan Aset Daerah)_\n";
+        $header .= "_(Sistem Integrasi Perencanaan Aset)_\n";
         $header .= "━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n";
 
         $salam  = "Yth. *{$penerimaNama}*\n";

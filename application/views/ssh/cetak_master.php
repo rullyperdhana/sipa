@@ -395,7 +395,7 @@ $startPageNo = max(1, (int) ($this->input->get('start_page') ?: 1));
         <div class="col-7">
             <div class="small text-muted fst-italic pt-4">
                 <strong>Catatan Keabsahan Dokumen:</strong><br>
-                1. Dokumen ini merupakan cetakan resmi katalog Standar Harga dari Sistem Informasi Pengelolaan Aset (SIPA) Pemerintah Kabupaten Tapin.<br>
+                1. Dokumen ini merupakan cetakan resmi katalog Standar Harga dari Sistem Integrasi Perencanaan Aset (SIPA) Pemerintah Kabupaten Tapin.<br>
                 2. Menjadi pedoman resmi acuan belanja dan pengusulan RKBMD serta RKA SKPD Tahun Anggaran <?= (int)$filter['tahun'] ?>.<br>
                 3. Terhubung secara terintegrasi dengan kodefikasi rekening belanja Sistem Informasi Pembangunan Daerah (SIPD RI).
             </div>

@@ -235,7 +235,7 @@ class Telegram_service
         $text  = "✅ <b>UJI COBA KONEKSI TELEGRAM BOT SIPA</b>\n";
         $text .= "<i>Pemerintah Kabupaten Tapin</i>\n";
         $text .= "━━━━━━━━━━━━━━━━━━━━━━\n\n";
-        $text .= "Bot Telegram berhasil terhubung dengan Sistem Informasi Pengelolaan Aset (SIPA).\n\n";
+        $text .= "Bot Telegram berhasil terhubung dengan Sistem Integrasi Perencanaan Aset (SIPA).\n\n";
         $text .= "🤖 <b>Status:</b> <b>AKTIF &amp; SIAP DIGUNAKAN</b>\n";
         $text .= "⏰ <b>Waktu Uji:</b> {$waktu}\n";
         $text .= "🖥️ <b>Alamat Server:</b> <code>{$serverHost}</code>\n\n";
