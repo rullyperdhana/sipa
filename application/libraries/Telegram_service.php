@@ -149,7 +149,21 @@ class Telegram_service
         $nomorSurat   = htmlspecialchars($surat->nomor_surat ?? '-', ENT_QUOTES, 'UTF-8');
         $perihal      = htmlspecialchars($surat->perihal ?? '-', ENT_QUOTES, 'UTF-8');
         $tglSurat     = !empty($surat->tanggal_surat) ? tanggal_id($surat->tanggal_surat) : date('d-m-Y');
-        $nominal      = rupiah($surat->total_nominal ?? 0);
+
+        // Hitung total nilai usulan secara akurat (fallback query DB bila properti total_nominal belum diset)
+        $totalNominalVal = isset($surat->total_nominal) ? (float) $surat->total_nominal : 0;
+        if ($totalNominalVal <= 0 && !empty($surat->id)) {
+            try {
+                $sumRow = $this->CI->db->select('COALESCE(SUM(harga_usulan), 0) AS total_nominal', FALSE)
+                    ->where('surat_id', (int) $surat->id)
+                    ->get('standar_harga_usulan')
+                    ->row();
+                if ($sumRow) {
+                    $totalNominalVal = (float) $sumRow->total_nominal;
+                }
+            } catch (\Throwable $e) {}
+        }
+        $nominal      = rupiah($totalNominalVal);
         $waktuKirim   = date('d F Y, H:i') . ' WITA';
         $ta           = !empty($surat->tahun_anggaran) ? $surat->tahun_anggaran : (function_exists('get_tahun_anggaran') ? get_tahun_anggaran() : date('Y'));
 
@@ -205,7 +219,7 @@ class Telegram_service
         $harga      = rupiah($item->harga_usulan ?? 0);
         $satuan     = htmlspecialchars($item->satuan ?? '-', ENT_QUOTES, 'UTF-8');
         $prefixUrl  = strtolower($tipeUpper);
-        $linkDetail = site_url("{$prefixUrl}/verifikasi/detail/{$item->id}");
+        $linkDetail = site_url("{$prefixUrl}/detail/{$item->id}");
 
         $text  = "🏛️ <b>NOTIFIKASI ITEM USULAN BARU SIPA</b>\n";
         $text .= "<i>Pemerintah Kabupaten Tapin</i>\n";

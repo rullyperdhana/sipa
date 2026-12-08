@@ -3,6 +3,13 @@ Semua perubahan penting pada proyek **SIPA (Sistem Integrasi Perencanaan Aset) -
 
 Format changelog ini mengacu pada prinsip [Keep a Changelog](https://keepachangelog.com/id/1.0.0/) dan mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.8] - 2026-12-09
+
+### 🔧 Diperbaiki (Fixed)
+- **Perbaikan Total Nilai Usulan `Rp 0` pada Notifikasi Bot Telegram ([`application/models/Ssh_model.php`](application/models/Ssh_model.php), [`application/libraries/Telegram_service.php`](application/libraries/Telegram_service.php)):**
+  - Menghitung akumulasi `harga_usulan` seluruh rincian item di dalam surat (`$surat->total_nominal`) pada method `kirimSurat()` sebelum mengirim notifikasi ke Telegram.
+  - Menambahkan *fallback* query otomatis `COALESCE(SUM(harga_usulan), 0)` langsung di `Telegram_service::sendSuratNotification()` bila properti `total_nominal` belum terisi, serta memperbaiki tautan detail item pada `sendItemNotification()`.
+
 ## [2.13.7] - 2026-12-08
 
 ### 🔧 Diperbaiki & Disinkronkan (Fixed)

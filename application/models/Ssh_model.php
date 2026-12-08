@@ -319,11 +319,14 @@ class Ssh_model extends CI_Model
                 'updated_at'    => $now
             ]);
 
-        // Catat log untuk tiap item
+        // Catat log untuk tiap item sekaligus hitung total nilai usulan
         $items = $this->db->get_where($this->table, ['surat_id' => (int)$id])->result();
+        $totalNominal = 0;
         foreach ($items as $it) {
+            $totalNominal += (float) ($it->harga_usulan ?? 0);
             $this->logActivity($it->id, $user, $statusSebelum, 'Diajukan', "Usulan diajukan ke BKAD melalui Surat Usulan #{$surat->nomor_surat}.");
         }
+        $surat->total_nominal = $totalNominal;
 
         // Notifikasi ke verifikator dan admin (In-App)
         try {
