@@ -496,7 +496,7 @@ $allowManualRekening = function_exists('get_setting') ? (get_setting('allow_manu
                             <div class="alert alert-info py-2 px-3 small d-flex align-items-center gap-2 mb-3">
                                 <i class="bi bi-info-circle-fill flex-shrink-0 fs-6"></i>
                                 <div>
-                                    Format didukung: <strong>PDF, JPG, PNG, DOCX, XLSX</strong> (Maksimal 5MB per berkas). Lampirkan bukti survey dari 3 vendor/toko berbeda atau brosur resmi/screenshot e-katalog.
+                                    Format didukung: <strong>PDF, JPG, JPEG, PNG, WEBP</strong> (Maksimal 5MB per berkas). Lampirkan bukti survey dari 3 vendor/toko berbeda atau brosur resmi/screenshot e-katalog.
                                 </div>
                             </div>
 
@@ -542,7 +542,7 @@ $allowManualRekening = function_exists('get_setting') ? (get_setting('allow_manu
                                                    type="file" 
                                                    id="<?= $slot['field'] ?>" 
                                                    name="<?= $slot['field'] ?>" 
-                                                   accept=".pdf,.jpg,.jpeg,.png,.docx,.doc,.xlsx,.xls"
+                                                   accept=".pdf,.jpg,.jpeg,.png,.webp"
                                                    data-index="<?= $idx ?>"
                                                    data-has-existing="<?= ($isEdit && !empty($slot['file'])) ? '1' : '0' ?>"
                                                    <?= (!$isEdit || empty($slot['file'])) ? 'required' : '' ?>>

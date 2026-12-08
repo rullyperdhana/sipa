@@ -130,7 +130,7 @@ abstract class Standar_harga_controller extends Auth_Controller
                 return;
             }
 
-            $uploadResult = $this->ssh_service->handleFileUpload('file_surat');
+            $uploadResult = $this->ssh_service->handleFileUpload('file_surat', 'pdf');
             if (isset($uploadResult['error'])) {
                 $this->session->set_flashdata('danger', 'Gagal upload berkas Surat Usulan: ' . $uploadResult['error']);
                 redirect("{$this->prefixUrl}/surat/tambah");
@@ -224,7 +224,7 @@ abstract class Standar_harga_controller extends Auth_Controller
             ];
 
             if (!empty($_FILES['file_surat']['name'])) {
-                $uploadResult = $this->ssh_service->handleFileUpload('file_surat');
+                $uploadResult = $this->ssh_service->handleFileUpload('file_surat', 'pdf');
                 if (isset($uploadResult['error'])) {
                     $this->session->set_flashdata('danger', 'Gagal upload Surat: ' . $uploadResult['error']);
                     redirect("{$this->prefixUrl}/surat/edit/{$id}");

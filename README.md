@@ -1,7 +1,7 @@
 # SIPA - Sistem Integrasi Perencanaan Aset
 ### Pemerintah Kabupaten Tapin &bull; BKAD
 
-[![Version](https://img.shields.io/badge/version-2.13.4-blue.svg)](https://github.com/rullyperdhana/sipa/blob/main/application/config/config.php)
+[![Version](https://img.shields.io/badge/version-2.13.5-blue.svg)](https://github.com/rullyperdhana/sipa/blob/main/application/config/config.php)
 [![PHP](https://img.shields.io/badge/PHP-8.1%20%7C%208.2%20%7C%208.3%20%7C%208.4-777BB4.svg?logo=php&logoColor=white)](https://www.php.net/)
 [![Framework](https://img.shields.io/badge/Framework-CodeIgniter%203-EF4444.svg?logo=codeigniter&logoColor=white)](https://codeigniter.com/)
 [![Database](https://img.shields.io/badge/Database-MySQL%208.0%20%7C%20MariaDB-4479A1.svg?logo=mysql&logoColor=white)](https://www.mysql.com/)
@@ -537,6 +537,7 @@ Aplikasi menyediakan endpoint JSON terproteksi sesi untuk integrasi Select2 dan 
 
 Lihat rincian lengkap riwayat pembaruan sistem di file [CHANGELOG.md](CHANGELOG.md).
 
+- **v2.13.5 (2026-12-08):** Penyesuaian Format Upload Pendukung SSH & SBU - Menambahkan dukungan gambar `.webp` (termasuk MIME `image/webp` di `mimes.php`), menghapus `.docx/.doc/.xlsx/.xls` dari bukti survei (kini khusus `PDF, JPG, JPEG, PNG, WEBP`), serta mengunci validasi backend Surat Usulan Resmi khusus `.pdf`.
 - **v2.13.4 (2026-12-08):** Penyesuaian Nama Resmi Aplikasi menjadi **SIPA — Sistem Integrasi Perencanaan Aset** secara konsisten di seluruh konfigurasi, halaman autentikasi, cetakan dokumen, notifikasi WhatsApp/Telegram, verifikasi QR dokumen, dan dokumentasi sistem.
 - **v2.13.3 (2026-12-08):** Penyempurnaan Cetak Buku Katalog SSH & SBU (`cetak_master.php`) - Penempatan tanda tangan otomatis hanya pada Jilid Terakhir (dengan switch toggle manual), kop surat penuh di Jilid 1 & header ringkas di Jilid 2+, serta penomoran halaman berkesinambungan antar jilid (`@page` footer + input *Mulai No. Halaman*).
 - **v2.13.2 (2026-12-08):** Logo Kabupaten Tapin & Pengaturan Kop Surat Dinamis pada Cetakan Resmi (`/sistem/penandatangan`) - Memasang `logo_tapin.png` di kop surat cetakan Master SSH, Master SBU, dan Laporan Rekapitulasi, lengkap dengan fitur unggah/ganti logo kustom, edit teks kop surat, dan live preview dokumen.

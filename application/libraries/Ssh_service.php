@@ -199,9 +199,12 @@ class Ssh_service
     }
 
     /**
-     * Upload File Lampiran (Katalog / Bukti Survey Harga)
+     * Upload File Lampiran (Surat Usulan PDF atau Bukti Survey Harga)
+     *
+     * @param string $fieldName    Nama field input file
+     * @param string $allowedTypes Ekstensi yang diizinkan (default bukti survei: pdf|jpg|jpeg|png|webp)
      */
-    public function handleFileUpload($fieldName = 'file_lampiran')
+    public function handleFileUpload($fieldName = 'file_lampiran', $allowedTypes = 'pdf|jpg|jpeg|png|webp')
     {
         if (empty($_FILES[$fieldName]['name'])) {
             return ['hasFile' => FALSE, 'fileName' => NULL, 'origName' => NULL];
@@ -214,7 +217,7 @@ class Ssh_service
 
         $config = [
             'upload_path'   => $uploadPath,
-            'allowed_types' => 'pdf|jpg|jpeg|png|docx|doc|xlsx|xls',
+            'allowed_types' => $allowedTypes,
             'max_size'      => 5120, // 5MB
             'encrypt_name'  => TRUE
         ];

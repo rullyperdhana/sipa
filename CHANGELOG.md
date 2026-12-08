@@ -3,6 +3,13 @@ Semua perubahan penting pada proyek **SIPA (Sistem Integrasi Perencanaan Aset) -
 
 Format changelog ini mengacu pada prinsip [Keep a Changelog](https://keepachangelog.com/id/1.0.0/) dan mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.5] - 2026-12-08
+
+### ✨ Diubah & Diperketat (Changed / Security)
+- **Penyesuaian Format Upload Berkas Pendukung Usulan SSH & SBU ([`application/libraries/Ssh_service.php`](application/libraries/Ssh_service.php), [`application/core/Standar_harga_controller.php`](application/core/Standar_harga_controller.php), [`application/views/ssh/usulan_form.php`](application/views/ssh/usulan_form.php), [`application/config/mimes.php`](application/config/mimes.php)):**
+  - **Surat Usulan Resmi (`file_surat`):** Dikunci khusus format **`.pdf`** baik di frontend maupun di validasi backend (maks. 5 MB).
+  - **Bukti Survei 1, 2, 3 (`file_lampiran`):** Menambahkan dukungan format gambar modern **`.webp`** (beserta pendaftaran MIME `image/webp` di `mimes.php`) dan menghapus format `.docx`, `.doc`, `.xlsx`, `.xls` sehingga seluruh bukti survei (**`PDF, JPG, JPEG, PNG, WEBP`**) 100% mendukung pratinjau langsung (*Inline Preview*) di browser.
+
 ## [2.13.4] - 2026-12-08
 
 ### ✨ Diubah (Changed)
