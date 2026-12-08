@@ -3,6 +3,14 @@ Semua perubahan penting pada proyek **SIPA (Sistem Integrasi Perencanaan Aset) -
 
 Format changelog ini mengacu pada prinsip [Keep a Changelog](https://keepachangelog.com/id/1.0.0/) dan mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.6] - 2026-12-08
+
+### 🚀 Ditambahkan (Added)
+- **Fitur Restore Database MySQL Murni PHP Tanpa Shell ([`application/controllers/Sistem.php`](application/controllers/Sistem.php), [`application/views/sistem/backup_db.php`](application/views/sistem/backup_db.php), [`application/config/routes.php`](application/config/routes.php)):**
+  - **Restore 1-Klik dari Arsip Server:** Tombol **Restore** langsung pada setiap baris daftar arsip `.sql.gz` / `.sql` di halaman **Backup & Restore DB** (`/sistem/backup_db`).
+  - **Upload & Restore File SQL:** Modal unggah berkas `.sql` atau `.sql.gz` langsung dari komputer lokal.
+  - **Proteksi Berlapis Anti Kehilangan Data:** Wajib mengetik konfirmasi **`RESTORE`** dan memasukkan **Password Administrator**, otomatis membuat **Safety Backup** (`db_pre_restore_...sql.gz`) sebelum menimpa tabel, serta eksekusi *streaming* per pernyataan SQL yang aman terhadap karakter petik dan berkas besar.
+
 ## [2.13.5] - 2026-12-08
 
 ### ✨ Diubah & Diperketat (Changed / Security)

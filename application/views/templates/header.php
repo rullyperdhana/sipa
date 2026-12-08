@@ -380,7 +380,7 @@ $userRole = !empty($user->role) ? $user->role : '';
                     </li>
                     <li>
                         <a href="<?= site_url('sistem/backup_db') ?>" class="nav-link <?= ($seg1 === 'sistem' && strpos($seg2, 'backup_db') === 0) ? 'active' : '' ?>">
-                            <i class="bi bi-database-fill-down text-success"></i> <span>Backup Database</span>
+                            <i class="bi bi-database-fill-down text-success"></i> <span>Backup &amp; Restore DB</span>
                         </a>
                     </li>
                     <li>

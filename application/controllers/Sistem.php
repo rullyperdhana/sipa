@@ -211,107 +211,103 @@ class Sistem extends Admin_Controller
         }
 
         @set_time_limit(240);
-        $useGzip  = function_exists('gzopen');
-        $dbName   = $this->db->database ?: 'sipa_db';
-        $safeDb   = preg_replace('/[^a-zA-Z0-9_-]/', '_', $dbName);
-        $filename = 'db_' . $safeDb . '_' . date('Ymd_His') . ($useGzip ? '.sql.gz' : '.sql');
-        $fullPath = $this->dbBackupDir . DIRECTORY_SEPARATOR . $filename;
+        $res = $this->_createDbBackupFile('db');
+        if ($res['ok']) {
+            $this->_pruneOldDbBackups(12);
+            $this->logger->record('backup_db', 'sistem', "Backup database {$res['filename']} ({$res['tables']} tabel, {$res['size_human']})");
+            $this->session->set_flashdata('success', "Backup database berhasil dibuat: <strong>{$res['filename']}</strong> ({$res['tables']} tabel, {$res['size_human']}).");
+        } else {
+            $this->session->set_flashdata('danger', 'Gagal mengekspor database: ' . $res['error']);
+        }
 
-        $handle = $useGzip ? @gzopen($fullPath, 'wb9') : @fopen($fullPath, 'wb');
-        if (!$handle) {
-            $this->session->set_flashdata('danger', 'Gagal membuat file backup database.');
+        redirect('sistem/backup_db');
+    }
+
+    /**
+     * POST: Restore database dari arsip backup di server ATAU dari file upload (.sql / .sql.gz)
+     */
+    public function backup_db_restore()
+    {
+        if (strtoupper($this->input->method()) !== 'POST') {
+            show_error('Metode tidak diizinkan.', 405);
+        }
+
+        $password = (string) $this->input->post('password', FALSE);
+        $confirm  = strtoupper(trim((string) $this->input->post('confirm_text', TRUE)));
+        $mode     = trim((string) $this->input->post('mode', TRUE)) ?: 'archive';
+
+        if ($confirm !== 'RESTORE') {
+            $this->session->set_flashdata('danger', 'Konfirmasi gagal. Anda wajib mengetik kata RESTORE dengan benar.');
             redirect('sistem/backup_db');
             return;
         }
 
-        $write = function ($str) use ($handle, $useGzip) {
-            if ($useGzip) {
-                gzwrite($handle, $str);
-            } else {
-                fwrite($handle, $str);
+        if (!$this->_verifyAdminPassword($password)) {
+            $this->session->set_flashdata('danger', 'Password administrator tidak valid. Proses restore database dibatalkan.');
+            redirect('sistem/backup_db');
+            return;
+        }
+
+        $targetPath   = '';
+        $sourceLabel  = '';
+        $isTempUpload = FALSE;
+
+        if ($mode === 'upload') {
+            if (empty($_FILES['sql_file']['name']) || (int) ($_FILES['sql_file']['error'] ?? 1) !== UPLOAD_ERR_OK) {
+                $this->session->set_flashdata('danger', 'File SQL (.sql / .sql.gz) wajib dipilih dan diunggah dengan benar.');
+                redirect('sistem/backup_db');
+                return;
             }
-        };
-
-        try {
-            $write("-- ============================================================\n");
-            $write("-- SIPA Database Backup (Pure PHP MySQLi Export)\n");
-            $write("-- Database : {$dbName}\n");
-            $write("-- Tanggal  : " . date('Y-m-d H:i:s') . " WITA\n");
-            $write("-- Versi    : v" . ($this->config->item('app_version') ?: '2.13.0') . "\n");
-            $write("-- ============================================================\n\n");
-            $write("SET SQL_MODE = \"NO_AUTO_VALUE_ON_ZERO\";\n");
-            $write("SET FOREIGN_KEY_CHECKS = 0;\n");
-            $write("SET NAMES utf8mb4;\n\n");
-
-            $tablesRes = $this->db->query('SHOW FULL TABLES WHERE Table_type = "BASE TABLE"')->result_array();
-            $tableCount = 0;
-
-            foreach ($tablesRes as $tRow) {
-                $table = reset($tRow);
-                if (!$table) continue;
-                $tableCount++;
-
-                $createRow = $this->db->query("SHOW CREATE TABLE `{$table}`")->row_array();
-                $createSql = $createRow['Create Table'] ?? '';
-
-                $write("-- ------------------------------------------------------------\n");
-                $write("-- Struktur tabel `{$table}`\n");
-                $write("-- ------------------------------------------------------------\n");
-                $write("DROP TABLE IF EXISTS `{$table}`;\n");
-                $write($createSql . ";\n\n");
-
-                // Ekspor data per batch 500 baris agar hemat memori
-                $totalRows = (int) $this->db->count_all($table);
-                if ($totalRows > 0) {
-                    $batchSize = 500;
-                    for ($offset = 0; $offset < $totalRows; $offset += $batchSize) {
-                        $rows = $this->db->limit($batchSize, $offset)->get($table)->result_array();
-                        if (empty($rows)) break;
-
-                        $cols = array_map(function ($c) {
-                            return '`' . $c . '`';
-                        }, array_keys($rows[0]));
-                        $colHeader = implode(', ', $cols);
-
-                        $valueLines = [];
-                        foreach ($rows as $row) {
-                            $vals = [];
-                            foreach ($row as $v) {
-                                if ($v === NULL) {
-                                    $vals[] = 'NULL';
-                                } else {
-                                    $vals[] = $this->db->escape($v);
-                                }
-                            }
-                            $valueLines[] = '(' . implode(', ', $vals) . ')';
-                        }
-
-                        $write("INSERT INTO `{$table}` ({$colHeader}) VALUES\n" . implode(",\n", $valueLines) . ";\n");
-                    }
-                    $write("\n");
-                }
+            $origName = (string) $_FILES['sql_file']['name'];
+            if (!preg_match('/\.sql(\.gz)?$/i', $origName)) {
+                $this->session->set_flashdata('danger', 'Format file tidak didukung. Gunakan file berformat .sql atau .sql.gz.');
+                redirect('sistem/backup_db');
+                return;
             }
-
-            $write("SET FOREIGN_KEY_CHECKS = 1;\n");
-
-            if ($useGzip) {
-                gzclose($handle);
-            } else {
-                fclose($handle);
+            $targetPath   = $_FILES['sql_file']['tmp_name'];
+            $sourceLabel  = $origName;
+            $isTempUpload = TRUE;
+        } else {
+            $filename = trim((string) $this->input->post('filename', TRUE));
+            if (!preg_match('/^db_[a-zA-Z0-9._-]+\.sql(\.gz)?$/', $filename)) {
+                $this->session->set_flashdata('danger', 'Nama file arsip backup tidak valid.');
+                redirect('sistem/backup_db');
+                return;
             }
-
-            $this->_pruneOldDbBackups(10);
-            $sizeHuman = $this->_formatBytes((int) @filesize($fullPath));
-            $this->logger->record('backup_db', 'sistem', "Backup database {$filename} ({$tableCount} tabel, {$sizeHuman})");
-            $this->session->set_flashdata('success', "Backup database berhasil dibuat: <strong>{$filename}</strong> ({$tableCount} tabel, {$sizeHuman}).");
-        } catch (\Throwable $e) {
-            if ($useGzip) {
-                @gzclose($handle);
-            } else {
-                @fclose($handle);
+            $targetPath  = $this->dbBackupDir . DIRECTORY_SEPARATOR . $filename;
+            $sourceLabel = $filename;
+            if (!is_file($targetPath)) {
+                $this->session->set_flashdata('danger', 'File arsip backup tidak ditemukan di server.');
+                redirect('sistem/backup_db');
+                return;
             }
-            @unlink($fullPath);
-            $this->session->set_flashdata('danger', 'Gagal mengekspor database: ' . $e->getMessage());
+        }
+
+        @set_time_limit(300);
+
+        // 1. Buat Safety Backup otomatis sebelum menimpa database
+        $safetyInfo = '';
+        if (is_dir($this->dbBackupDir) && is_writable($this->dbBackupDir)) {
+            $safety = $this->_createDbBackupFile('db_pre_restore');
+            if ($safety['ok']) {
+                $safetyInfo = " Safety backup otomatis disimpan sebagai <strong>{$safety['filename']}</strong>.";
+            }
+        }
+
+        // 2. Jalankan streaming restore SQL
+        $isGzip = (bool) preg_match('/\.gz$/i', $sourceLabel);
+        $restoreRes = $this->_executeSqlFileStreaming($targetPath, $isGzip);
+
+        if ($isTempUpload && is_file($targetPath)) {
+            @unlink($targetPath);
+        }
+
+        if ($restoreRes['ok']) {
+            $this->logger->record('restore_db', 'sistem', "Restore database berhasil dari {$sourceLabel} ({$restoreRes['executed']} query dieksekusi)");
+            $this->session->set_flashdata('success', "Restore database berhasil dari <strong>" . htmlspecialchars($sourceLabel, ENT_QUOTES, 'UTF-8') . "</strong> ({$restoreRes['executed']} pernyataan SQL dieksekusi).{$safetyInfo}");
+        } else {
+            $this->logger->record('restore_db_failed', 'sistem', "Restore database gagal dari {$sourceLabel}: {$restoreRes['error']}");
+            $this->session->set_flashdata('danger', 'Restore database gagal: ' . htmlspecialchars($restoreRes['error'], ENT_QUOTES, 'UTF-8') . $safetyInfo);
         }
 
         redirect('sistem/backup_db');
@@ -649,6 +645,231 @@ class Sistem extends Admin_Controller
     // =========================================================================
     // HELPER INTERNAL
     // =========================================================================
+
+    private function _verifyAdminPassword($password)
+    {
+        if ($password === '' || empty($this->currentUser->id)) {
+            return FALSE;
+        }
+        $row = $this->db->select('password')
+            ->get_where('users', ['id' => (int) $this->currentUser->id])
+            ->row();
+        if (!$row || empty($row->password)) {
+            return FALSE;
+        }
+        return password_verify($password, $row->password);
+    }
+
+    /**
+     * Membuat arsip backup database (.sql.gz / .sql) murni PHP MySQLi
+     */
+    private function _createDbBackupFile($prefix = 'db')
+    {
+        $useGzip  = function_exists('gzopen');
+        $dbName   = $this->db->database ?: 'sipa_db';
+        $safeDb   = preg_replace('/[^a-zA-Z0-9_-]/', '_', $dbName);
+        $filename = $prefix . '_' . $safeDb . '_' . date('Ymd_His') . ($useGzip ? '.sql.gz' : '.sql');
+        $fullPath = $this->dbBackupDir . DIRECTORY_SEPARATOR . $filename;
+
+        $handle = $useGzip ? @gzopen($fullPath, 'wb9') : @fopen($fullPath, 'wb');
+        if (!$handle) {
+            return ['ok' => FALSE, 'error' => 'Tidak dapat membuat file backup di ' . $this->dbBackupDir];
+        }
+
+        $write = function ($str) use ($handle, $useGzip) {
+            if ($useGzip) {
+                gzwrite($handle, $str);
+            } else {
+                fwrite($handle, $str);
+            }
+        };
+
+        try {
+            $write("-- ============================================================\n");
+            $write("-- SIPA Database Backup (Pure PHP MySQLi Export)\n");
+            $write("-- Database : {$dbName}\n");
+            $write("-- Tanggal  : " . date('Y-m-d H:i:s') . " WITA\n");
+            $write("-- Versi    : v" . ($this->config->item('app_version') ?: '2.13.6') . "\n");
+            $write("-- ============================================================\n\n");
+            $write("SET SQL_MODE = \"NO_AUTO_VALUE_ON_ZERO\";\n");
+            $write("SET FOREIGN_KEY_CHECKS = 0;\n");
+            $write("SET NAMES utf8mb4;\n\n");
+
+            $tablesRes = $this->db->query('SHOW FULL TABLES WHERE Table_type = "BASE TABLE"')->result_array();
+            $tableCount = 0;
+
+            foreach ($tablesRes as $tRow) {
+                $table = reset($tRow);
+                if (!$table) continue;
+                $tableCount++;
+
+                $createRow = $this->db->query("SHOW CREATE TABLE `{$table}`")->row_array();
+                $createSql = $createRow['Create Table'] ?? '';
+
+                $write("-- ------------------------------------------------------------\n");
+                $write("-- Struktur tabel `{$table}`\n");
+                $write("-- ------------------------------------------------------------\n");
+                $write("DROP TABLE IF EXISTS `{$table}`;\n");
+                $write($createSql . ";\n\n");
+
+                $totalRows = (int) $this->db->count_all($table);
+                if ($totalRows > 0) {
+                    $batchSize = 500;
+                    for ($offset = 0; $offset < $totalRows; $offset += $batchSize) {
+                        $rows = $this->db->limit($batchSize, $offset)->get($table)->result_array();
+                        if (empty($rows)) break;
+
+                        $cols = array_map(function ($c) {
+                            return '`' . $c . '`';
+                        }, array_keys($rows[0]));
+                        $colHeader = implode(', ', $cols);
+
+                        $valueLines = [];
+                        foreach ($rows as $row) {
+                            $vals = [];
+                            foreach ($row as $v) {
+                                $vals[] = ($v === NULL) ? 'NULL' : $this->db->escape($v);
+                            }
+                            $valueLines[] = '(' . implode(', ', $vals) . ')';
+                        }
+
+                        $write("INSERT INTO `{$table}` ({$colHeader}) VALUES\n" . implode(",\n", $valueLines) . ";\n");
+                    }
+                    $write("\n");
+                }
+            }
+
+            $write("SET FOREIGN_KEY_CHECKS = 1;\n");
+
+            if ($useGzip) {
+                gzclose($handle);
+            } else {
+                fclose($handle);
+            }
+
+            return [
+                'ok'         => TRUE,
+                'filename'   => $filename,
+                'tables'     => $tableCount,
+                'size_human' => $this->_formatBytes((int) @filesize($fullPath))
+            ];
+        } catch (\Throwable $e) {
+            if ($useGzip) {
+                @gzclose($handle);
+            } else {
+                @fclose($handle);
+            }
+            @unlink($fullPath);
+            return ['ok' => FALSE, 'error' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * Mengeksekusi file .sql atau .sql.gz secara streaming per pernyataan SQL (aman untuk quote & file besar)
+     */
+    private function _executeSqlFileStreaming($filePath, $isGzip = FALSE)
+    {
+        if ($isGzip && !function_exists('gzopen')) {
+            return ['ok' => FALSE, 'error' => 'Ekstensi PHP zlib tidak tersedia untuk membaca file .sql.gz.'];
+        }
+
+        $handle = $isGzip ? @gzopen($filePath, 'rb') : @fopen($filePath, 'rb');
+        if (!$handle) {
+            return ['ok' => FALSE, 'error' => 'Tidak dapat membuka file backup SQL.'];
+        }
+
+        $conn = $this->db->conn_id;
+        if (!$conn || !($conn instanceof mysqli)) {
+            if ($isGzip) gzclose($handle); else fclose($handle);
+            return ['ok' => FALSE, 'error' => 'Koneksi MySQLi tidak aktif.'];
+        }
+
+        $executed = 0;
+        $buffer   = '';
+        $inString = FALSE;
+        $quoteChr = '';
+
+        try {
+            @$conn->query('SET FOREIGN_KEY_CHECKS = 0');
+            @$conn->query('SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO"');
+
+            while (!($isGzip ? gzeof($handle) : feof($handle))) {
+                $line = $isGzip ? gzgets($handle, 65536) : fgets($handle, 65536);
+                if ($line === FALSE) break;
+
+                $trimmed = ltrim($line);
+                // Lewati komentar baris di luar string
+                if (!$inString && ($trimmed === '' || strpos($trimmed, '--') === 0 || strpos($trimmed, '#') === 0)) {
+                    continue;
+                }
+
+                $len = strlen($line);
+                for ($i = 0; $i < $len; $i++) {
+                    $ch = $line[$i];
+                    $buffer .= $ch;
+
+                    if ($inString) {
+                        if ($ch === '\\' && ($i + 1) < $len) {
+                            $buffer .= $line[++$i];
+                            continue;
+                        }
+                        if ($ch === $quoteChr) {
+                            // Tangani escaped double quote '' di SQL
+                            if (($i + 1) < $len && $line[$i + 1] === $quoteChr) {
+                                $buffer .= $line[++$i];
+                            } else {
+                                $inString = FALSE;
+                                $quoteChr = '';
+                            }
+                        }
+                    } else {
+                        if ($ch === '\'' || $ch === '"') {
+                            $inString = TRUE;
+                            $quoteChr = $ch;
+                        } elseif ($ch === ';') {
+                            $stmt = trim($buffer);
+                            $buffer = '';
+                            if ($stmt !== '' && $stmt !== ';') {
+                                if (!$conn->query($stmt)) {
+                                    $err = $conn->error ?: 'Kesalahan eksekusi SQL.';
+                                    throw new \RuntimeException("Query ke-" . ($executed + 1) . " gagal: {$err}");
+                                }
+                                // Bersihkan kemungkinan multi result
+                                while ($conn->more_results() && $conn->next_result()) {
+                                    if ($res = $conn->store_result()) {
+                                        $res->free();
+                                    }
+                                }
+                                $executed++;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Eksekusi sisa statement jika tidak diakhiri titik koma
+            $rem = trim($buffer);
+            if ($rem !== '' && $rem !== ';') {
+                if (!$conn->query($rem)) {
+                    throw new \RuntimeException('Query terakhir gagal: ' . ($conn->error ?: 'SQL Error'));
+                }
+                $executed++;
+            }
+
+            @$conn->query('SET FOREIGN_KEY_CHECKS = 1');
+            if ($isGzip) gzclose($handle); else fclose($handle);
+
+            if ($executed === 0) {
+                return ['ok' => FALSE, 'error' => 'File SQL tidak berisi pernyataan query yang valid.'];
+            }
+
+            return ['ok' => TRUE, 'executed' => $executed];
+        } catch (\Throwable $e) {
+            @$conn->query('SET FOREIGN_KEY_CHECKS = 1');
+            if ($isGzip) @gzclose($handle); else @fclose($handle);
+            return ['ok' => FALSE, 'error' => $e->getMessage()];
+        }
+    }
 
     private function _ensureDbBackupDir()
     {
