@@ -9,6 +9,7 @@
         <a href="javascript:history.back()" class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left me-1"></i> Kembali
         </a>
+        <?php if (in_array($this->currentUser->role ?? '', ['admin', 'verifikator', 'penetap', 'pimpinan'], TRUE)): ?>
         <button type="button" class="btn btn-outline-success btn-kirim-wa-ssh" 
                 data-id="<?= $item->id ?>" 
                 data-prefix="<?= strtolower($item->tipe ?: 'ssh') ?>" 
@@ -16,6 +17,7 @@
                 title="Kirim Pemberitahuan WhatsApp ke Operator SKPD">
             <i class="bi bi-whatsapp me-1"></i> Hubungi via WA
         </button>
+        <?php endif; ?>
         <button type="button" class="btn btn-primary" onclick="window.print()">
             <i class="bi bi-printer me-1"></i> Cetak Lembar Usulan
         </button>
@@ -187,6 +189,7 @@
                                     <div>
                                         <i class="bi <?= $item->status_proses === 'Ditolak' ? 'bi-x-circle-fill text-danger' : 'bi-chat-left-dots-fill' ?> me-1"></i> <?= nl2br(e($item->catatan_verifikator)) ?>
                                     </div>
+                                    <?php if (in_array($this->currentUser->role ?? '', ['admin', 'verifikator', 'penetap', 'pimpinan'], TRUE)): ?>
                                     <button type="button" class="btn btn-sm btn-outline-success btn-kirim-wa-ssh" 
                                             data-id="<?= $item->id ?>" 
                                             data-prefix="<?= strtolower($item->tipe ?: 'ssh') ?>" 
@@ -194,6 +197,7 @@
                                             title="Kirim catatan koreksi/alasan ini ke WhatsApp Operator SKPD">
                                         <i class="bi bi-whatsapp me-1"></i> Draf Notif WA
                                     </button>
+                                    <?php endif; ?>
                                 </div>
                             </td>
                         </tr>

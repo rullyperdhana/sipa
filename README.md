@@ -1,7 +1,7 @@
 # SIPA - Sistem Integrasi Perencanaan Aset
 ### Pemerintah Kabupaten Tapin &bull; BKAD
 
-[![Version](https://img.shields.io/badge/version-2.13.8-blue.svg)](https://github.com/rullyperdhana/sipa/blob/main/application/config/config.php)
+[![Version](https://img.shields.io/badge/version-2.13.9-blue.svg)](https://github.com/rullyperdhana/sipa/blob/main/application/config/config.php)
 [![PHP](https://img.shields.io/badge/PHP-8.1%20%7C%208.2%20%7C%208.3%20%7C%208.4-777BB4.svg?logo=php&logoColor=white)](https://www.php.net/)
 [![Framework](https://img.shields.io/badge/Framework-CodeIgniter%203-EF4444.svg?logo=codeigniter&logoColor=white)](https://codeigniter.com/)
 [![Database](https://img.shields.io/badge/Database-MySQL%208.0%20%7C%20MariaDB-4479A1.svg?logo=mysql&logoColor=white)](https://www.mysql.com/)
@@ -537,6 +537,7 @@ Aplikasi menyediakan endpoint JSON terproteksi sesi untuk integrasi Select2 dan 
 
 Lihat rincian lengkap riwayat pembaruan sistem di file [CHANGELOG.md](CHANGELOG.md).
 
+- **v2.13.9 (2026-12-09):** Penonaktifan Tombol & Endpoint Kirim WhatsApp untuk User Level SKPD (`detail.php`, `footer.php`, `Wa.php`) - Menyembunyikan tombol/modal kirim WA dan membatasi akses backend `Wa.php` khusus Admin, Verifikator, Penetap, dan Pimpinan.
 - **v2.13.8 (2026-12-09):** Perbaikan Bug Total Nilai Usulan `Rp 0` pada Notifikasi Bot Telegram (`Ssh_model.php` & `Telegram_service.php`) - Menghitung akurat akumulasi `harga_usulan` rincian item surat sebelum pengiriman notifikasi beserta fallback query DB otomatis.
 - **v2.13.7 (2026-12-08):** Sinkronisasi Penuh Edit Pengguna, Role & Hirarki Hak Akses Menu (`User_model.php`, `Master.php`, `user.php`, `header.php`) - Perbaikan preset *Verifikator* agar menyertakan `ssh`/`sbu` (cegah 403), sinkronisasi role `penetap` pada sidebar RKBMD, penonaktifan otomatis checkbox yang tidak sesuai role, normalisasi permission server-side, serta tampilan otomatis hak akses default role bagi user dengan `menu_permissions = NULL`.
 - **v2.13.6 (2026-12-08):** Fitur Restore Database MySQL Murni PHP Tanpa Shell (`/sistem/backup_db`) - Mendukung restore 1-klik dari arsip backup server maupun upload file `.sql`/`.sql.gz`, dilengkapi streaming parser SQL, auto *Safety Backup* (`db_pre_restore_...`), serta konfirmasi ganda (`RESTORE` + Password Admin).

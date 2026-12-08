@@ -3,6 +3,13 @@ Semua perubahan penting pada proyek **SIPA (Sistem Integrasi Perencanaan Aset) -
 
 Format changelog ini mengacu pada prinsip [Keep a Changelog](https://keepachangelog.com/id/1.0.0/) dan mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.9] - 2026-12-09
+
+### 🔒 Ditingkatkan Keamanannya (Security / Changed)
+- **Menonaktifkan Tombol & Akses Kirim WhatsApp untuk User Level SKPD ([`application/views/ssh/detail.php`](application/views/ssh/detail.php), [`application/views/templates/footer.php`](application/views/templates/footer.php), [`application/controllers/Wa.php`](application/controllers/Wa.php)):**
+  - Menyembunyikan tombol **Hubungi via WA** dan **Draf Notif WA** pada halaman detail usulan SSH/SBU serta tidak memuat modal global WhatsApp (`wa_modal.php`) bagi pengguna ber-role `skpd` dan `operator_skpd`.
+  - Membatasi seluruh endpoint controller `Wa.php` (`ajax_prepare`, `ajax_send_gateway`, dll.) di sisi server khusus untuk role `admin`, `verifikator`, `penetap`, dan `pimpinan` (HTTP 403 bagi SKPD).
+
 ## [2.13.8] - 2026-12-09
 
 ### 🔧 Diperbaiki (Fixed)

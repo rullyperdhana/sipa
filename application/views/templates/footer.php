@@ -2,8 +2,13 @@
     </div><!-- /content-wrapper -->
 </main><!-- /main-wrapper -->
 
-<!-- Global WhatsApp Notification Modal -->
-<?php $this->load->view('templates/wa_modal'); ?>
+<!-- Global WhatsApp Notification Modal (Hanya untuk Admin/Verifikator/Penetap/Pimpinan; disembunyikan untuk SKPD) -->
+<?php
+$footerUserRole = ($this->auth && $this->auth->user()) ? ($this->auth->user()->role ?? '') : '';
+if (in_array($footerUserRole, ['admin', 'verifikator', 'penetap', 'pimpinan'], TRUE)):
+    $this->load->view('templates/wa_modal');
+endif;
+?>
 
 <!-- Global Evidence Document Preview Modal -->
 <?php $this->load->view('templates/preview_modal'); ?>

@@ -11,7 +11,7 @@ class Wa extends MY_Controller
         parent::__construct();
         $this->load->library(['whatsapp', 'auth']);
         $this->load->model(['user_model', 'master_model', 'rkbmd_model', 'ssh_model']);
-        $this->auth->restrict(); // Wajib login
+        $this->auth->restrict(['admin', 'verifikator', 'penetap', 'pimpinan']); // Nonaktifkan akses WA untuk level SKPD
     }
 
     /**
